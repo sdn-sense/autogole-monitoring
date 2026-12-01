@@ -1,0 +1,571 @@
+{
+  "title": "Traffic Between Endpoints (Variable)",
+  "uid": null,
+  "tags": [
+    "SiteRM",
+    "traffic"
+  ],
+  "description": "Pick a site, host (switch or DTN) and interface on each side. Host or Interface = All sums everything at that site or host. All also adds up internal links, so pick the WAN ports for a clean site-to-site number.",
+  "editable": true,
+  "schemaVersion": 38,
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "site_a",
+        "label": "Site A",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "query_result(count by (sitename) (interface_statistics{Key=\"ifHCInOctets\"}) or count by (sitename) (node_uname_info))",
+        "query": {
+          "query": "query_result(count by (sitename) (interface_statistics{Key=\"ifHCInOctets\"}) or count by (sitename) (node_uname_info))",
+          "refId": "site_a-query"
+        },
+        "refresh": 2,
+        "regex": "/sitename=\"([^\"]+)\"/",
+        "sort": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "current": {},
+        "options": [],
+        "skipUrlSync": false
+      },
+      {
+        "name": "host_a",
+        "label": "Host A",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "query_result(count by (h) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_a\"}, \"h\", \"$1\", \"hostname\", \"(.*)\")) or count by (h) (label_replace(node_uname_info{sitename=\"$site_a\"}, \"h\", \"$1\", \"realhostname\", \"(.*)\")))",
+        "query": {
+          "query": "query_result(count by (h) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_a\"}, \"h\", \"$1\", \"hostname\", \"(.*)\")) or count by (h) (label_replace(node_uname_info{sitename=\"$site_a\"}, \"h\", \"$1\", \"realhostname\", \"(.*)\")))",
+          "refId": "host_a-query"
+        },
+        "refresh": 2,
+        "regex": "/h=\"([^\"]+)\"/",
+        "sort": 1,
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "allValue": ".*"
+      },
+      {
+        "name": "if_a",
+        "label": "Interface A",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "query_result(count by (i) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_a\",hostname=~\"$host_a\"}, \"i\", \"$1\", \"ifDescr\", \"(.*)\")) or count by (i) (label_replace(node_network_receive_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device!=\"lo\"}, \"i\", \"$1\", \"device\", \"(.*)\")))",
+        "query": {
+          "query": "query_result(count by (i) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_a\",hostname=~\"$host_a\"}, \"i\", \"$1\", \"ifDescr\", \"(.*)\")) or count by (i) (label_replace(node_network_receive_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device!=\"lo\"}, \"i\", \"$1\", \"device\", \"(.*)\")))",
+          "refId": "if_a-query"
+        },
+        "refresh": 2,
+        "regex": "/i=\"([^\"]+)\"/",
+        "sort": 1,
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "allValue": ".*"
+      },
+      {
+        "name": "site_b",
+        "label": "Site B",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "query_result(count by (sitename) (interface_statistics{Key=\"ifHCInOctets\"}) or count by (sitename) (node_uname_info))",
+        "query": {
+          "query": "query_result(count by (sitename) (interface_statistics{Key=\"ifHCInOctets\"}) or count by (sitename) (node_uname_info))",
+          "refId": "site_b-query"
+        },
+        "refresh": 2,
+        "regex": "/sitename=\"([^\"]+)\"/",
+        "sort": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "current": {},
+        "options": [],
+        "skipUrlSync": false
+      },
+      {
+        "name": "host_b",
+        "label": "Host B",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "query_result(count by (h) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_b\"}, \"h\", \"$1\", \"hostname\", \"(.*)\")) or count by (h) (label_replace(node_uname_info{sitename=\"$site_b\"}, \"h\", \"$1\", \"realhostname\", \"(.*)\")))",
+        "query": {
+          "query": "query_result(count by (h) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_b\"}, \"h\", \"$1\", \"hostname\", \"(.*)\")) or count by (h) (label_replace(node_uname_info{sitename=\"$site_b\"}, \"h\", \"$1\", \"realhostname\", \"(.*)\")))",
+          "refId": "host_b-query"
+        },
+        "refresh": 2,
+        "regex": "/h=\"([^\"]+)\"/",
+        "sort": 1,
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "allValue": ".*"
+      },
+      {
+        "name": "if_b",
+        "label": "Interface B",
+        "type": "query",
+        "datasource": "Prometheus",
+        "definition": "query_result(count by (i) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_b\",hostname=~\"$host_b\"}, \"i\", \"$1\", \"ifDescr\", \"(.*)\")) or count by (i) (label_replace(node_network_receive_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device!=\"lo\"}, \"i\", \"$1\", \"device\", \"(.*)\")))",
+        "query": {
+          "query": "query_result(count by (i) (label_replace(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_b\",hostname=~\"$host_b\"}, \"i\", \"$1\", \"ifDescr\", \"(.*)\")) or count by (i) (label_replace(node_network_receive_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device!=\"lo\"}, \"i\", \"$1\", \"device\", \"(.*)\")))",
+          "refId": "if_b-query"
+        },
+        "refresh": 2,
+        "regex": "/i=\"([^\"]+)\"/",
+        "sort": 1,
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "allValue": ".*"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "A out ($site_a / $host_a / $if_a)",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCOutOctets\",sitename=\"$site_a\",hostname=~\"$host_a\",ifDescr=~\"$if_a\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_transmit_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device=~\"$if_a\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "A out",
+          "refId": "A",
+          "format": "time_series"
+        }
+      ],
+      "id": 1,
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "stat",
+      "title": "A in ($site_a / $host_a / $if_a)",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_a\",hostname=~\"$host_a\",ifDescr=~\"$if_a\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_receive_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device=~\"$if_a\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "A in",
+          "refId": "A",
+          "format": "time_series"
+        }
+      ],
+      "id": 2,
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "stat",
+      "title": "B out ($site_b / $host_b / $if_b)",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCOutOctets\",sitename=\"$site_b\",hostname=~\"$host_b\",ifDescr=~\"$if_b\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_transmit_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device=~\"$if_b\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "B out",
+          "refId": "A",
+          "format": "time_series"
+        }
+      ],
+      "id": 3,
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "stat",
+      "title": "B in ($site_b / $host_b / $if_b)",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "area",
+        "colorMode": "value"
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_b\",hostname=~\"$host_b\",ifDescr=~\"$if_b\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_receive_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device=~\"$if_b\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "B in",
+          "refId": "A",
+          "format": "time_series"
+        }
+      ],
+      "id": 4,
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "timeseries",
+      "title": "A \u2192 B: A out vs B in",
+      "description": "Traffic leaving A and traffic arriving at B. On a direct link the two lines should overlap; a gap means loss, another path, or other traffic sharing the ports.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCOutOctets\",sitename=\"$site_a\",hostname=~\"$host_a\",ifDescr=~\"$if_a\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_transmit_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device=~\"$if_a\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "A out ($site_a / $host_a / $if_a)",
+          "refId": "A",
+          "format": "time_series"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_b\",hostname=~\"$host_b\",ifDescr=~\"$if_b\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_receive_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device=~\"$if_b\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "B in ($site_b / $host_b / $if_b)",
+          "refId": "B",
+          "format": "time_series"
+        }
+      ],
+      "id": 5,
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "timeseries",
+      "title": "B \u2192 A: B out vs A in",
+      "description": "Traffic leaving B and traffic arriving at A. On a direct link the two lines should overlap; a gap means loss, another path, or other traffic sharing the ports.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCOutOctets\",sitename=\"$site_b\",hostname=~\"$host_b\",ifDescr=~\"$if_b\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_transmit_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device=~\"$if_b\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "B out ($site_b / $host_b / $if_b)",
+          "refId": "A",
+          "format": "time_series"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * ((sum(rate(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_a\",hostname=~\"$host_a\",ifDescr=~\"$if_a\"}[$__rate_interval])) or vector(0)) + (sum(rate(node_network_receive_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device=~\"$if_a\",device!=\"lo\"}[$__rate_interval])) or vector(0)))",
+          "legendFormat": "A in ($site_a / $host_a / $if_a)",
+          "refId": "B",
+          "format": "time_series"
+        }
+      ],
+      "id": 6,
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "table",
+      "title": "A per interface ($site_a / $host_a / $if_a)",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "Out",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "host": "Host",
+              "iface": "Interface",
+              "Value #A": "Out",
+              "Value #B": "In"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * sum by (host, iface) (label_replace(label_replace(rate(interface_statistics{Key=\"ifHCOutOctets\",sitename=\"$site_a\",hostname=~\"$host_a\",ifDescr=~\"$if_a\"}[5m]), \"host\", \"$1\", \"hostname\", \"(.*)\"), \"iface\", \"$1\", \"ifDescr\", \"(.*)\") or label_replace(label_replace(rate(node_network_transmit_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device=~\"$if_a\",device!=\"lo\"}[5m]), \"host\", \"$1\", \"realhostname\", \"(.*)\"), \"iface\", \"$1\", \"device\", \"(.*)\"))",
+          "legendFormat": "",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * sum by (host, iface) (label_replace(label_replace(rate(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_a\",hostname=~\"$host_a\",ifDescr=~\"$if_a\"}[5m]), \"host\", \"$1\", \"hostname\", \"(.*)\"), \"iface\", \"$1\", \"ifDescr\", \"(.*)\") or label_replace(label_replace(rate(node_network_receive_bytes_total{sitename=\"$site_a\",realhostname=~\"$host_a\",device=~\"$if_a\",device!=\"lo\"}[5m]), \"host\", \"$1\", \"realhostname\", \"(.*)\"), \"iface\", \"$1\", \"device\", \"(.*)\"))",
+          "legendFormat": "",
+          "refId": "B",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "id": 7,
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "table",
+      "title": "B per interface ($site_b / $host_b / $if_b)",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "sortBy": [
+          {
+            "displayName": "Out",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "host": "Host",
+              "iface": "Interface",
+              "Value #A": "Out",
+              "Value #B": "In"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * sum by (host, iface) (label_replace(label_replace(rate(interface_statistics{Key=\"ifHCOutOctets\",sitename=\"$site_b\",hostname=~\"$host_b\",ifDescr=~\"$if_b\"}[5m]), \"host\", \"$1\", \"hostname\", \"(.*)\"), \"iface\", \"$1\", \"ifDescr\", \"(.*)\") or label_replace(label_replace(rate(node_network_transmit_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device=~\"$if_b\",device!=\"lo\"}[5m]), \"host\", \"$1\", \"realhostname\", \"(.*)\"), \"iface\", \"$1\", \"device\", \"(.*)\"))",
+          "legendFormat": "",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "8 * sum by (host, iface) (label_replace(label_replace(rate(interface_statistics{Key=\"ifHCInOctets\",sitename=\"$site_b\",hostname=~\"$host_b\",ifDescr=~\"$if_b\"}[5m]), \"host\", \"$1\", \"hostname\", \"(.*)\"), \"iface\", \"$1\", \"ifDescr\", \"(.*)\") or label_replace(label_replace(rate(node_network_receive_bytes_total{sitename=\"$site_b\",realhostname=~\"$host_b\",device=~\"$if_b\",device!=\"lo\"}[5m]), \"host\", \"$1\", \"realhostname\", \"(.*)\"), \"iface\", \"$1\", \"device\", \"(.*)\"))",
+          "legendFormat": "",
+          "refId": "B",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "id": 8,
+      "datasource": "Prometheus"
+    }
+  ],
+  "annotations": {
+    "list": []
+  }
+}
