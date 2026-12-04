@@ -397,11 +397,18 @@ class XRootDCache:
 if __name__ == "__main__":
     LOGGER = getStreamLogger()
     xcacheWorker = XRootDCache(LOGGER)
+    # Minimum sleep between cycles (seconds).  Prevents a busy-loop when a
+    # cycle takes longer than CYCLE_INTERVAL (e.g. all gfal commands time-out
+    # and each retries twice — a fully-failing cycle can easily exceed 300 s).
+    # Without this floor the pod pins to 100 % CPU limit and becomes
+    # unresponsive.  30 s is long enough to let the CPU scheduler breathe and
+    # short enough not to cause a noticeable gap in Prometheus coverage.
+    MIN_SLEEP = 30
+    CYCLE_INTERVAL = 300
     while True:
         result = xcacheWorker.execute()
         if not result["success"]:
             LOGGER.warning("Cycle completed with an unhandled error — check logs above for details")
-        sleepTime = int(300 - result["runtime"])
-        if sleepTime > 0:
-            LOGGER.info("Sleeping %s seconds", sleepTime)
-            time.sleep(int(sleepTime))
+        sleepTime = max(MIN_SLEEP, CYCLE_INTERVAL - result["runtime"])
+        LOGGER.info("Sleeping %s seconds", sleepTime)
+        time.sleep(sleepTime)
