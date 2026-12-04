@@ -9,7 +9,7 @@
 
 image:
   repository: kvasu20/xrootd-mon
-  tag: "20260922-2100"
+  tag: "20261202-1131"
   pullPolicy: Always
 
 namespace: opennsa
@@ -24,6 +24,13 @@ resources:
 
 # (nodeAffinity hostname list removed — affinity is now per-site region-based;
 #  see defaults.region and sites[*].region below)
+
+# nodeSelector applied to every xrootd-mon pod.
+# nautilus.io/ipv6: "true" ensures pods land on IPv6-capable NRP nodes —
+# required because the XRootD endpoints (Caltech, UCSD, FNAL) are reached
+# over IPv6 from the NRP cluster.  Remove or set to {} to disable.
+nodeSelector:
+  nautilus.io/ipv6: "true"
 
 proxy:
   secretName: xcache-proxy
@@ -137,19 +144,16 @@ sites:
   # -------------------------------------------------------------------------
   - name: T2_US_UCSD
     region: us-west
-    # required: pod MUST land on k8s-igrok-0[1-6].calit2.optiputer.net.
-    # Those nodes are on CENIC and confirmed to reach UCSD T2 origin data nodes.
-    # Other zone=ucsd nodes (k8s-4090-01, k8s-chase-ci-04, k8s-gpu-01, etc.)
-    # can reach port 1094 on the redirector but timeout on gfal data transfers
-    # because UCSD T2 origin firewall only allows known UCSD/CENIC IP ranges.
-    affinityType: required
-    nodes:
-      - k8s-igrok-01.calit2.optiputer.net
-      - k8s-igrok-02.calit2.optiputer.net
-      - k8s-igrok-03.calit2.optiputer.net
-      - k8s-igrok-04.calit2.optiputer.net
-      - k8s-igrok-05.calit2.optiputer.net
-      - k8s-igrok-06.calit2.optiputer.net
+    # preferred: k8s-igrok-0[1-6].calit2.optiputer.net are the ideal nodes —
+    # they are on CENIC and confirmed to reach UCSD T2 origin data nodes through
+    # the firewall. Other zone=ucsd nodes can reach port 1094 on the redirector
+    # but will timeout on gfal data transfers because the UCSD T2 origin firewall
+    # only allows known UCSD/CENIC IP ranges. Using preferred (not required) so
+    # pods can still schedule on other us-west nodes when igrok nodes are down;
+    # expect transfer-level failures from non-igrok nodes — not a site issue.
+    # Restore to: affinityType: required + nodes: [k8s-igrok-01..06] once igrok
+    # nodes are back and healthy.
+    affinityType: preferred
     path: /store/group/tests-sense
     # probeMethod: curl — xrdmapc subscriber queries are ACL-blocked externally
     # on UCSD T2 redirectors (exit 0 but returns no Srv lines). Instead, a single
@@ -157,9 +161,9 @@ sites:
     # Location: header, revealing whichever DTN the load-balancer chose. That DTN
     # is then tested directly with gfal read/write/delete. Coverage of the full
     # backend pool accumulates over multiple 5-minute cycles as the load-balancer
-    # rotates among DTNs. redir-f01a through redir-f01f are excluded for now —
-    # f01a showed a missing test directory (/store/group/tests-sense/ returns 404)
-    # and the others are untested.
+    # rotates among DTNs. redir-f01a through redir-f01f are now included for
+    # testing — f01a previously returned 404 on /store/group/tests-sense/ but is
+    # being re-evaluated; the others were previously untested.
     probeMethod: curl
     endpoints:
       - host: redir-f011.t2.ucsd.edu
@@ -177,4 +181,16 @@ sites:
       - host: redir-f017.t2.ucsd.edu
         port: 1094
       - host: redir-f018.t2.ucsd.edu
+        port: 1094
+      - host: redir-f01a.t2.ucsd.edu
+        port: 1094
+      - host: redir-f01b.t2.ucsd.edu
+        port: 1094
+      - host: redir-f01c.t2.ucsd.edu
+        port: 1094
+      - host: redir-f01d.t2.ucsd.edu
+        port: 1094
+      - host: redir-f01e.t2.ucsd.edu
+        port: 1094
+      - host: redir-f01f.t2.ucsd.edu
         port: 1094
