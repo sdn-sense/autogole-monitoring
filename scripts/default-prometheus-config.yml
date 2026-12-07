@@ -85,8 +85,6 @@ scrape_configs:
   static_configs:
   - targets:
     - dmm.nrp-nautilus.io:443
-# SENSE IOP: the SENSE-O model summarised for DMM (sense-iop#132). Only
-# iop_model_* is kept; the IOP's other series are scraped by sense-otel.
 - job_name: SENSE_IOP
   metrics_path: /metrics
   scheme: http

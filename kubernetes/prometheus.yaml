@@ -110,7 +110,6 @@ spec:
           name: prometheus-web-yml
           readOnly: true
           subPath: web.yml
-        # Bearer token for the SENSE_IOP job (sense-iop's /metrics).
         - mountPath: /etc/sense-iop
           name: sense-iop-token
           readOnly: true
