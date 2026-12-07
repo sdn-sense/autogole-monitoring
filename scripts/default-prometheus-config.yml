@@ -85,6 +85,23 @@ scrape_configs:
   static_configs:
   - targets:
     - dmm.nrp-nautilus.io:443
+# SENSE IOP: the SENSE-O model summarised for DMM (sense-iop#132). Only
+# iop_model_* is kept; the IOP's other series are scraped by sense-otel.
+- job_name: SENSE_IOP
+  metrics_path: /metrics
+  scheme: http
+  scrape_interval: 60s
+  scrape_timeout: 20s
+  authorization:
+    type: Bearer
+    credentials_file: /etc/sense-iop/token
+  static_configs:
+  - targets:
+    - sense-iop.opennsa.svc.cluster.local:8080
+  metric_relabel_configs:
+  - source_labels: [__name__]
+    regex: 'iop_model_.*'
+    action: keep
 # --- T2_US_Caltech (16 redirectors) ---
 - job_name: T2_US_Caltech_XRootD_redir-01
   metrics_path: /metrics

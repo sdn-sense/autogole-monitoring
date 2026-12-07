@@ -110,6 +110,10 @@ spec:
           name: prometheus-web-yml
           readOnly: true
           subPath: web.yml
+        # Bearer token for the SENSE_IOP job (sense-iop's /metrics).
+        - mountPath: /etc/sense-iop
+          name: sense-iop-token
+          readOnly: true
       - name: alertmanager
         image: prom/alertmanager
         resources:
@@ -256,6 +260,13 @@ spec:
           - key: prometheus-web-yml
             path: web.yml
           defaultMode: 0644
+      - name: sense-iop-token
+        secret:
+          secretName: sense-iop-metrics
+          items:
+          - key: token
+            path: token
+          defaultMode: 0444
       - name: prometheus-storage-volume
         persistentVolumeClaim:
             claimName: prometheus-pvc
