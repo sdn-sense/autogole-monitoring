@@ -123,6 +123,19 @@ groups:
         Resource: {{ $labels.key0 }}
       dashboard: "https://autogole-grafana.nrp-nautilus.io/d/000004548/siterm-endpoints-variable?orgId=1&refresh=1m&var-switch=All&var-Sitename={{ $labels.sitename }}"
 
+  - alert: QosPaused
+    expr: siterm_error_events{servicename="Ruler"} == -133
+    for: 1m
+    labels:
+      severity: warning
+      sitename: "{{ $labels.sitename }}"
+    annotations:
+      summary: "QoS paused on {{ $labels.hostname }} at {{ $labels.sitename }}"
+      description: |
+        QoS (FireQOS) is paused on {{ $labels.hostname }} by a qos-pause debug request.
+        Requesting user, reason and end time are in the Ruler service warning on the SiteRM Frontend.
+      dashboard: "https://autogole-grafana.nrp-nautilus.io/d/000004548/siterm-endpoints-variable?orgId=1&refresh=1m&var-switch=All&var-Sitename={{ $labels.sitename }}"
+
   - alert: DiskUsageHigh
     expr: disk_usage{key="UsePercentage"} > 90
     for: 2m
