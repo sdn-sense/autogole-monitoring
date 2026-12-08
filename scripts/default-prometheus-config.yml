@@ -98,7 +98,7 @@ scrape_configs:
     - sense-iop.opennsa.svc.cluster.local:8080
   metric_relabel_configs:
   - source_labels: [__name__]
-    regex: 'iop_model_.*'
+    regex: 'sense_model_.*'
     action: keep
 # --- T2_US_Caltech (16 redirectors) ---
 - job_name: T2_US_Caltech_XRootD_redir-01
