@@ -301,4 +301,23 @@ scrape_configs:
   static_configs:
   - targets:
     - xrootd-mon-svc-redir-f01f-t2-ucsd-edu-1094.opennsa.svc.cluster.local:8000
+# --- T2_US_Nebraska (3 endpoints) ---
+- job_name: T2_US_Nebraska_XRootD_xrootd-local-mv0
+  metrics_path: /metrics
+  scrape_interval: 30s
+  static_configs:
+  - targets:
+    - xrootd-mon-svc-xrootd-local-mv0-unl-edu-8443.opennsa.svc.cluster.local:8000
+- job_name: T2_US_Nebraska_XRootD_xrootd-local-mv1
+  metrics_path: /metrics
+  scrape_interval: 30s
+  static_configs:
+  - targets:
+    - xrootd-mon-svc-xrootd-local-mv1-unl-edu-8443.opennsa.svc.cluster.local:8000
+- job_name: T2_US_Nebraska_XRootD_xrootd-local-mv2
+  metrics_path: /metrics
+  scrape_interval: 30s
+  static_configs:
+  - targets:
+    - xrootd-mon-svc-xrootd-local-mv2-unl-edu-8443.opennsa.svc.cluster.local:8000
 
