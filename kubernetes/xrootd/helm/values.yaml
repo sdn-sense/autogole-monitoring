@@ -194,3 +194,24 @@ sites:
         port: 1094
       - host: redir-f01f.t2.ucsd.edu
         port: 1094
+
+  # -------------------------------------------------------------------------
+  - name: T2_US_Nebraska
+    region: us-central
+    # preferred: us-central region is closest to UNL geographically.
+    # Change to required + nodes if the Nebraska firewall restricts
+    # inbound data-plane connections to specific NRP cluster IPs.
+    affinityType: preferred
+    path: /store/group/tests-sense
+    # probeMethod: curl — port 8443 is an HTTPS/WebDAV endpoint.
+    # xrdmapc is a native XRootD protocol tool and will not work on this port.
+    # curl sends HTTP HEAD and parses the Location: redirect header to
+    # discover which backend the load-balancer chose for this cycle.
+    probeMethod: curl
+    endpoints:
+      - host: xrootd-local-mv0.unl.edu
+        port: 8443
+      - host: xrootd-local-mv1.unl.edu
+        port: 8443
+      - host: xrootd-local-mv2.unl.edu
+        port: 8443
