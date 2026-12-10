@@ -1,0 +1,1132 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "Map of all SiteRM sites and external networks, with links colored by traffic",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "qjScxmmVz"
+      },
+      "description": "Every SiteRM site and the networks they connect to, rebuilt from each site Frontend's topology every 5 minutes. A SiteRM link is colored by the current traffic in each direction, measured on the WAN ports at either end (5 minute rate of the SNMP counters); dark grey means no traffic data for that link. The ESnet, Internet2 and FABRIC backbones underneath come from configs/network-map.yaml and carry no traffic data. Click a link or a site to select it.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 40000000000
+              },
+              {
+                "color": "orange",
+                "value": 100000000000
+              },
+              {
+                "color": "red",
+                "value": 400000000000
+              }
+            ]
+          },
+          "unit": "bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 24,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "links": [
+        {
+          "targetBlank": true,
+          "title": "Topology around ${node}",
+          "url": "/api/datasources/proxy/uid/siterm-topology/global-topology?expand=${node}"
+        }
+      ],
+      "options": {
+        "topologySource": "url",
+        "configurationUrl": "/api/datasources/proxy/uid/siterm-topology/networkmap?view=geographic&zoom=4",
+        "layerLimit": 4,
+        "background": "#EDEDED",
+        "tileset": {
+          "geographic": "arcgis",
+          "boundaries": null,
+          "labels": null
+        },
+        "initialViewStrategy": "static",
+        "viewport": {
+          "center": {
+            "lat": 38.5,
+            "lng": -96
+          },
+          "zoom": 4.5
+        },
+        "enableEditing": false,
+        "enableScrolling": true,
+        "enableNodeAnimation": true,
+        "enableEdgeAnimation": true,
+        "showViewControls": true,
+        "showSidebar": true,
+        "showLegend": true,
+        "legendColumnLength": 4,
+        "legendPosition": "bottomleft",
+        "legendDefaultBehavior": "visible",
+        "layers": [
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 1",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 2",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 3",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 4",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          }
+        ]
+      },
+      "pluginVersion": "3.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "SiteRM network map",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "type": "esnet-networkmap-panel"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "qjScxmmVz"
+      },
+      "description": "Every SiteRM site and the networks they connect to, rebuilt from each site Frontend's topology every 5 minutes. A SiteRM link is colored by the current traffic in each direction, measured on the WAN ports at either end (5 minute rate of the SNMP counters); dark grey means no traffic data for that link. The ESnet, Internet2 and FABRIC backbones underneath come from configs/network-map.yaml and carry no traffic data. Click a link or a site to select it.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 40000000000
+              },
+              {
+                "color": "orange",
+                "value": 100000000000
+              },
+              {
+                "color": "red",
+                "value": 400000000000
+              }
+            ]
+          },
+          "unit": "bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 8,
+        "x": 0,
+        "y": 24
+      },
+      "id": 4,
+      "links": [
+        {
+          "targetBlank": true,
+          "title": "Topology around ${node}",
+          "url": "/api/datasources/proxy/uid/siterm-topology/global-topology?expand=${node}"
+        }
+      ],
+      "options": {
+        "topologySource": "url",
+        "configurationUrl": "/api/datasources/proxy/uid/siterm-topology/networkmap?view=geographic&zoom=8",
+        "layerLimit": 4,
+        "background": "#EDEDED",
+        "tileset": {
+          "geographic": "arcgis",
+          "boundaries": null,
+          "labels": null
+        },
+        "initialViewStrategy": "static",
+        "viewport": {
+          "center": {
+            "lat": 33.5,
+            "lng": -117.8
+          },
+          "zoom": 8
+        },
+        "enableEditing": false,
+        "enableScrolling": true,
+        "enableNodeAnimation": true,
+        "enableEdgeAnimation": true,
+        "showViewControls": true,
+        "showSidebar": false,
+        "showLegend": false,
+        "legendColumnLength": 4,
+        "legendPosition": "bottomleft",
+        "legendDefaultBehavior": "visible",
+        "layers": [
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 1",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 2",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 3",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 4",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          }
+        ]
+      },
+      "pluginVersion": "3.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Los Angeles and San Diego",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "type": "esnet-networkmap-panel"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "qjScxmmVz"
+      },
+      "description": "Every SiteRM site and the networks they connect to, rebuilt from each site Frontend's topology every 5 minutes. A SiteRM link is colored by the current traffic in each direction, measured on the WAN ports at either end (5 minute rate of the SNMP counters); dark grey means no traffic data for that link. The ESnet, Internet2 and FABRIC backbones underneath come from configs/network-map.yaml and carry no traffic data. Click a link or a site to select it.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 40000000000
+              },
+              {
+                "color": "orange",
+                "value": 100000000000
+              },
+              {
+                "color": "red",
+                "value": 400000000000
+              }
+            ]
+          },
+          "unit": "bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 8,
+        "x": 8,
+        "y": 24
+      },
+      "id": 5,
+      "links": [
+        {
+          "targetBlank": true,
+          "title": "Topology around ${node}",
+          "url": "/api/datasources/proxy/uid/siterm-topology/global-topology?expand=${node}"
+        }
+      ],
+      "options": {
+        "topologySource": "url",
+        "configurationUrl": "/api/datasources/proxy/uid/siterm-topology/networkmap?view=geographic&zoom=8",
+        "layerLimit": 4,
+        "background": "#EDEDED",
+        "tileset": {
+          "geographic": "arcgis",
+          "boundaries": null,
+          "labels": null
+        },
+        "initialViewStrategy": "static",
+        "viewport": {
+          "center": {
+            "lat": 41.86,
+            "lng": -87.95
+          },
+          "zoom": 8.5
+        },
+        "enableEditing": false,
+        "enableScrolling": true,
+        "enableNodeAnimation": true,
+        "enableEdgeAnimation": true,
+        "showViewControls": true,
+        "showSidebar": false,
+        "showLegend": false,
+        "legendColumnLength": 4,
+        "legendPosition": "bottomleft",
+        "legendDefaultBehavior": "visible",
+        "layers": [
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 1",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 2",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 3",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 4",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          }
+        ]
+      },
+      "pluginVersion": "3.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Chicago",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "type": "esnet-networkmap-panel"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "qjScxmmVz"
+      },
+      "description": "Every SiteRM site and the networks they connect to, rebuilt from each site Frontend's topology every 5 minutes. A SiteRM link is colored by the current traffic in each direction, measured on the WAN ports at either end (5 minute rate of the SNMP counters); dark grey means no traffic data for that link. The ESnet, Internet2 and FABRIC backbones underneath come from configs/network-map.yaml and carry no traffic data. Click a link or a site to select it.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 40000000000
+              },
+              {
+                "color": "orange",
+                "value": 100000000000
+              },
+              {
+                "color": "red",
+                "value": 400000000000
+              }
+            ]
+          },
+          "unit": "bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 14,
+        "w": 8,
+        "x": 16,
+        "y": 24
+      },
+      "id": 6,
+      "links": [
+        {
+          "targetBlank": true,
+          "title": "Topology around ${node}",
+          "url": "/api/datasources/proxy/uid/siterm-topology/global-topology?expand=${node}"
+        }
+      ],
+      "options": {
+        "topologySource": "url",
+        "configurationUrl": "/api/datasources/proxy/uid/siterm-topology/networkmap?view=geographic&zoom=5",
+        "layerLimit": 4,
+        "background": "#EDEDED",
+        "tileset": {
+          "geographic": "arcgis",
+          "boundaries": null,
+          "labels": null
+        },
+        "initialViewStrategy": "static",
+        "viewport": {
+          "center": {
+            "lat": 49.3,
+            "lng": 4.5
+          },
+          "zoom": 5
+        },
+        "enableEditing": false,
+        "enableScrolling": true,
+        "enableNodeAnimation": true,
+        "enableEdgeAnimation": true,
+        "showViewControls": true,
+        "showSidebar": false,
+        "showLegend": false,
+        "legendColumnLength": 4,
+        "legendPosition": "bottomleft",
+        "legendDefaultBehavior": "visible",
+        "layers": [
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 1",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 2",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 3",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          },
+          {
+            "visible": false,
+            "legend": false,
+            "name": "Layer 4",
+            "color": "grey",
+            "nodeHighlight": "dark-blue",
+            "mapjson": "{\"edges\":[],\"nodes\":[]}",
+            "endpointId": "names",
+            "edgeWidth": 3,
+            "pathOffset": 1.5,
+            "nodeWidth": 5,
+            "srcField": "a",
+            "dstField": "z",
+            "inboundValueField": "Value #A",
+            "outboundValueField": "Value #B",
+            "srcFieldLabel": "From:",
+            "dstFieldLabel": "To:",
+            "dataFieldLabel": "Traffic:",
+            "dashboardNodeVar": "node",
+            "dashboardEdgeSrcVar": "source",
+            "dashboardEdgeDstVar": "dest"
+          }
+        ]
+      },
+      "pluginVersion": "3.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\"}))",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Europe",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "type": "esnet-networkmap-panel"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "qjScxmmVz"
+      },
+      "description": "Traffic on the link selected on the map, both directions (from the WAN port counters at either end).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 14,
+        "x": 0,
+        "y": 38
+      },
+      "id": 2,
+      "links": [
+        {
+          "targetBlank": true,
+          "title": "Topology of ${source} and ${dest}",
+          "url": "/api/datasources/proxy/uid/siterm-topology/global-topology?expand=${source},${dest}"
+        }
+      ],
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "9.5.19",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[$__rate_interval]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\",a=\"$source\",z=\"$dest\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[$__rate_interval]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\",a=\"$source\",z=\"$dest\"}))",
+          "legendFormat": "$source to $dest",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "expr": "8 * (sum by (a,z) (rate(interface_statistics{Key=\"ifHCInOctets\"}[$__rate_interval]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"a\",a=\"$source\",z=\"$dest\"}) or sum by (a,z) (rate(interface_statistics{Key=\"ifHCOutOctets\"}[$__rate_interval]) * on(sitename,hostname,ifDescr) group_left(a,z) siterm_wan_port_info{side=\"z\",a=\"$source\",z=\"$dest\"}))",
+          "legendFormat": "$dest to $source",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Traffic between ${source} and ${dest}",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "qjScxmmVz"
+      },
+      "description": "WAN ports that carry the selected link, with their current traffic (5 minute rate).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "displayMode": "auto",
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Traffic"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bps"
+              },
+              {
+                "id": "custom.align",
+                "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Direction"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ifHCInOctets": {
+                        "index": 0,
+                        "text": "In"
+                      },
+                      "ifHCOutOctets": {
+                        "index": 1,
+                        "text": "Out"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 10,
+        "x": 14,
+        "y": 38
+      },
+      "id": 3,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": false,
+            "displayName": "Site"
+          }
+        ]
+      },
+      "pluginVersion": "9.5.19",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "qjScxmmVz"
+          },
+          "editorMode": "code",
+          "exemptFromSearch": false,
+          "expr": "sum by (sitename,hostname,ifDescr,Key) (8 * rate(interface_statistics{Key=~\"ifHCInOctets|ifHCOutOctets\"}[5m]) * on(sitename,hostname,ifDescr) group_left siterm_wan_port_info{a=\"$source\",z=\"$dest\"})",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "WAN ports between ${source} and ${dest}",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "sitename": 0,
+              "hostname": 1,
+              "ifDescr": 2,
+              "Key": 3,
+              "Value": 4
+            },
+            "renameByName": {
+              "sitename": "Site",
+              "hostname": "Device",
+              "ifDescr": "Port",
+              "Key": "Direction",
+              "Value": "Traffic"
+            }
+          }
+        }
+      ],
+      "type": "table"
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [
+    "SiteRM",
+    "topology"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "label": "From",
+        "name": "source",
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "label": "To",
+        "name": "dest",
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      },
+      {
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "hide": 0,
+        "label": "Site",
+        "name": "node",
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "query": "",
+        "skipUrlSync": false,
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "SiteRM Network Map",
+  "uid": null,
+  "version": 1,
+  "weekStart": ""
+}
