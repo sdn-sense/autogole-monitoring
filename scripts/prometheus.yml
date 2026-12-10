@@ -77,6 +77,22 @@ scrape_configs:
   static_configs:
   - targets:
     - dmm.nrp-nautilus.io:443
+- authorization:
+    credentials_file: /etc/sense-iop/token
+    type: Bearer
+  job_name: SENSE_IOP
+  metric_relabel_configs:
+  - action: keep
+    regex: sense_model_.*
+    source_labels:
+    - __name__
+  metrics_path: /metrics
+  scheme: http
+  scrape_interval: 60s
+  scrape_timeout: 20s
+  static_configs:
+  - targets:
+    - sense-iop.opennsa.svc.cluster.local:8080
 - job_name: T2_US_Caltech_XRootD_redir-01
   metrics_path: /metrics
   scrape_interval: 30s
@@ -275,6 +291,24 @@ scrape_configs:
   static_configs:
   - targets:
     - xrootd-mon-svc-redir-f01f-t2-ucsd-edu-1094.opennsa.svc.cluster.local:8000
+- job_name: T2_US_Nebraska_XRootD_xrootd-local-mv0
+  metrics_path: /metrics
+  scrape_interval: 30s
+  static_configs:
+  - targets:
+    - xrootd-mon-svc-xrootd-local-mv0-unl-edu-8443.opennsa.svc.cluster.local:8000
+- job_name: T2_US_Nebraska_XRootD_xrootd-local-mv1
+  metrics_path: /metrics
+  scrape_interval: 30s
+  static_configs:
+  - targets:
+    - xrootd-mon-svc-xrootd-local-mv1-unl-edu-8443.opennsa.svc.cluster.local:8000
+- job_name: T2_US_Nebraska_XRootD_xrootd-local-mv2
+  metrics_path: /metrics
+  scrape_interval: 30s
+  static_configs:
+  - targets:
+    - xrootd-mon-svc-xrootd-local-mv2-unl-edu-8443.opennsa.svc.cluster.local:8000
 - authorization:
     credentials_file: /etc/oidc/oidc-nrm_cenic.token
   job_name: NRM_CENIC_STATE
@@ -8489,74 +8523,6 @@ scrape_configs:
   - targets:
     - nsi0.sttlwa.pacificwave.net
 - job_name: NSI_PacificWave_HTTPS_3
-  metrics_path: /probe
-  params:
-    module:
-    - https_v4_network_2xx
-  relabel_configs:
-  - replacement: NSI_PacificWave
-    source_labels:
-    - __address__
-    target_label: sitename
-  - replacement: NetworkRM
-    source_labels:
-    - __address__
-    target_label: software
-  - replacement: '47.6137'
-    source_labels:
-    - __address__
-    target_label: latitude
-  - replacement: '-122.34'
-    source_labels:
-    - __address__
-    target_label: longitude
-  - source_labels:
-    - __address__
-    target_label: __param_target
-  - source_labels:
-    - __param_target
-    target_label: instance
-  - replacement: prometheus-blackbox-exporter-service:9115
-    target_label: __address__
-  scrape_interval: 30s
-  static_configs:
-  - targets:
-    - https://nsi0.sttlwa.pacificwave.net:9443/NSI/sttlwa.pacificwave.net:2016:pw-sttl1-1.nml.xml
-- job_name: NSI_PacificWave_HTTPS_4
-  metrics_path: /probe
-  params:
-    module:
-    - https_v4_network_2xx
-  relabel_configs:
-  - replacement: NSI_PacificWave
-    source_labels:
-    - __address__
-    target_label: sitename
-  - replacement: NetworkRM
-    source_labels:
-    - __address__
-    target_label: software
-  - replacement: '47.6137'
-    source_labels:
-    - __address__
-    target_label: latitude
-  - replacement: '-122.34'
-    source_labels:
-    - __address__
-    target_label: longitude
-  - source_labels:
-    - __address__
-    target_label: __param_target
-  - source_labels:
-    - __param_target
-    target_label: instance
-  - replacement: prometheus-blackbox-exporter-service:9115
-    target_label: __address__
-  scrape_interval: 30s
-  static_configs:
-  - targets:
-    - https://nsi0.sttlwa.pacificwave.net:9443/NSI/sttlwa.pacificwave.net:2016:pw-sttl1-3.nml.xml
-- job_name: NSI_PacificWave_HTTPS_5
   metrics_path: /probe
   params:
     module:
