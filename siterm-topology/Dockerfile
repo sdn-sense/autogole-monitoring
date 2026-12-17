@@ -1,11 +1,11 @@
 FROM python:3.11-slim AS sources
 
 # SiteRM's graph builder and prebuilt React Flow viewer share one immutable revision.
-ARG SITERM_REF=afe9e24e32a32b74397c9edb849834fcc58b8c54
+ARG SITERM_REF=aa489704b106b322b2cd734e9077e18917ea495e
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN git init -q /tmp/siterm && \
-    git -C /tmp/siterm fetch -q --depth 1 https://github.com/sdn-sense/siterm "$SITERM_REF" && \
+    git -C /tmp/siterm fetch -q --depth 1 https://github.com/groundsada/siterm "$SITERM_REF" && \
     git -C /tmp/siterm checkout -q FETCH_HEAD && \
     mkdir -p /opt/lib/SiteRMLibs /opt/topology-viewer && touch /opt/lib/SiteRMLibs/__init__.py && \
     cp /tmp/siterm/src/python/SiteRMLibs/TopologyGraph.py /tmp/siterm/src/python/SiteRMLibs/DefaultParams.py /opt/lib/SiteRMLibs/ && \
