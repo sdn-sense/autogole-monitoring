@@ -85,6 +85,26 @@ class TopologyProxyTest(unittest.TestCase):
         self.assertEqual(result["total"], 2)
 
 
+    def test_world_map_json_ignores_the_cached_html_page(self):
+        """A JSON map request must not be answered with the cached HTML document."""
+        live = topoproxy.GlobalTopology(None)
+        live.data = {
+            "expires": 2,
+            "sites": ["T1_TEST"],
+            "merged": {},
+            "locations": {"T1_TEST": [0.0, 0.0]},
+            "failures": {},
+            "total": 1,
+            "updated": 0,
+        }
+        with mock.patch.object(topoproxy.time, "time", return_value=1):
+            live.getWorld()  # Populate the HTML cache before requesting JSON.
+            status, payload = live.getWorld(raw=True)
+        self.assertEqual(status, 200)
+        self.assertIsInstance(payload, dict)
+        self.assertIn("html", payload)
+        self.assertIn('<svg class="world"', payload["html"])
+
     def test_world_map_json_is_html_for_the_panel_not_an_executable_response(self):
         """Map data can cross Grafana's JSON proxy, with no backend navigation script added."""
         live = topoproxy.GlobalTopology(None)

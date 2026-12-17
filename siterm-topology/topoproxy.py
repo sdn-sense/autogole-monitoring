@@ -820,7 +820,7 @@ class GlobalTopology:
             if "error" in data:
                 return 502, errorPage(WORLD_NAME, data["error"])
             stale = expired and self.building
-            if self.worldPage is not None:
+            if self.worldPage is not None and not raw:
                 return _staleWorldPage(self.worldPage) if stale else self.worldPage
         if raw:
             return 200, {"html": renderWorldMap(data).decode("utf-8")}
