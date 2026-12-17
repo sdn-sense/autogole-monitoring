@@ -56,11 +56,11 @@ jobs:
           platforms: linux/amd64
           push: true
           provenance: false
-          tags: ghcr.io/${{ github.repository_owner }}/siterm:canary-${{ github.sha }}
+          tags: ghcr.io/${{ github.repository_owner }}/autogole-monitoring:canary-${{ github.sha }}
 
       - name: Verify published digest
         env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/siterm:canary-${{ github.sha }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/autogole-monitoring:canary-${{ github.sha }}
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           test -n "$DIGEST"
