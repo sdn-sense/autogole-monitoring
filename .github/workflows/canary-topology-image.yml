@@ -9,6 +9,9 @@ permissions:
   contents: read
   packages: write
 
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/siterm-topology-canary
+
 concurrency:
   group: topology-canary-${{ github.ref }}
   cancel-in-progress: false
@@ -31,6 +34,8 @@ jobs:
         with:
           context: siterm-topology
           file: siterm-topology/Dockerfile
+          cache-from: []
+          cache-to: []
           platforms: linux/amd64
           load: true
           push: false
@@ -53,14 +58,16 @@ jobs:
         with:
           context: siterm-topology
           file: siterm-topology/Dockerfile
+          cache-from: []
+          cache-to: []
           platforms: linux/amd64
           push: true
           provenance: false
-          tags: ghcr.io/${{ github.repository_owner }}/siterm-topology:canary-${{ github.sha }}
+          tags: ${{ env.IMAGE }}:canary-${{ github.sha }}
 
       - name: Verify published digest
         env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/siterm-topology:canary-${{ github.sha }}
+          IMAGE: ${{ env.IMAGE }}:canary-${{ github.sha }}
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
           test -n "$DIGEST"
