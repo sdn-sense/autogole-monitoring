@@ -69,6 +69,16 @@ spec:
             limits:
               memory: "50Mi"
               cpu: "50m"
+        - name: siterm-topology-plugin
+          image: sdnsense/siterm-topology:latest
+          imagePullPolicy: Always
+          securityContext:
+            runAsUser: 472
+            runAsGroup: 472
+          command: ["/bin/sh", "-c", "cp /opt/grafana-panel/module.js /opt/grafana-panel/plugin.json /opt/grafana-panel/viewer.html /plugins/"]
+          volumeMounts:
+            - mountPath: /plugins
+              name: grafana-plugins
       containers:
         - name: grafana
           image: grafana/grafana:9.5.19
@@ -92,6 +102,9 @@ spec:
             value: "https://autogole-grafana.nrp-nautilus.io/"
           - name: GF_LOG_FILTERS
             value: "rendering:debug"
+          - name: GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS
+            value: "sdnsense-siterm-topology-panel"
+
           - name: GF_INSTALL_PLUGINS
             value: "jdbranham-diagram-panel"
           resources:
@@ -102,6 +115,8 @@ spec:
               cpu: 2
               memory: 2Gi
           volumeMounts:
+            - mountPath: /var/lib/grafana/plugins/sdnsense-siterm-topology-panel
+              name: grafana-plugins
             - mountPath: /var/lib/grafana
               name: grafana-pv
             - name: grafana-config-vol
@@ -117,6 +132,8 @@ spec:
         - name: grafana-pv
           persistentVolumeClaim:
             claimName: grafana-pvc
+        - name: grafana-plugins
+          emptyDir: {}
         - name: grafana-config-vol
           configMap:
             name: grafana-config

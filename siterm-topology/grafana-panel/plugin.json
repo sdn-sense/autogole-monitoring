@@ -1,0 +1,19 @@
+{
+  "type": "panel",
+  "id": "sdnsense-siterm-topology-panel",
+  "name": "SiteRM topology",
+  "info": {
+    "description": "Interactive SiteRM topology with health states, using graph JSON from the authenticated SiteRM topology datasource proxy.",
+    "author": {
+      "name": "SDN-SENSE",
+      "url": "https://github.com/sdn-sense"
+    },
+    "keywords": ["siterm", "topology", "network"],
+    "version": "1.0.0",
+    "updated": "2026-12-16"
+  },
+  "dependencies": {
+    "grafanaVersion": ">=9.5.0",
+    "plugins": []
+  }
+}

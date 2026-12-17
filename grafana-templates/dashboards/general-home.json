@@ -335,18 +335,15 @@
       },
       "id": 509,
       "options": {
-        "code": {
-          "language": "plaintext",
-          "showLineNumbers": false,
-          "showMiniMap": false
-        },
-        "content": "<iframe src=\"/api/datasources/proxy/uid/siterm-topology/world-map\" title=\"SiteRM global network map\" loading=\"lazy\" style=\"display:block;width:100%;height:100%;border:0\"></iframe>",
-        "mode": "html"
+        "combined": false,
+        "site": "",
+        "view": "sites",
+        "world": true
       },
-      "pluginVersion": "9.5.19",
+      "pluginVersion": "1.0.0",
       "title": "SiteRM global network map",
       "transparent": true,
-      "type": "text"
+      "type": "sdnsense-siterm-topology-panel"
     },
     {
       "collapsed": false,

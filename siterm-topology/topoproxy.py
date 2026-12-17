@@ -256,12 +256,19 @@ window.addEventListener("message", event => {{
 <script type="application/octet-stream" id="topology-data">{payload}</script></body></html>'''.encode()
 
 
-def fetchTopology(base, site, tokenFile, pathId):
-    """Fetch and render one site's graph, optionally limited to an active path."""
+def fetchGraph(base, site, tokenFile, pathId):
+    """Fetch one site's graph as JSON, with no browser authentication or viewer assets."""
     query = {"path": pathId} if pathId else {}
     resource = "topo/graph" + ("?" + urllib.parse.urlencode(query) if query else "")
     graph = json.loads(_fetch(base, site, tokenFile, resource, "application/json"))
-    return renderViewer(graph)
+    if not isinstance(graph, dict) or not isinstance(graph.get("nodes"), list) or not isinstance(graph.get("edges"), list):
+        raise ValueError("topology graph must contain node and edge lists")
+    return graph
+
+
+def fetchTopology(base, site, tokenFile, pathId):
+    """Fetch and render one site's graph, optionally limited to an active path."""
+    return renderViewer(fetchGraph(base, site, tokenFile, pathId))
 
 
 def fetchTopologyJson(base, site, tokenFile):
@@ -718,29 +725,34 @@ class TopologyCache:
         self.entries = {}
         self.lock = threading.Lock()
 
-    def get(self, site, pathId):
-        """Return (HTTP status, page) for a site and optional active path id."""
+    def get(self, site, pathId, raw=False):
+        """Return (HTTP status, HTML or JSON bytes) for a site and optional active path id."""
         key = (site, pathId)
         with self.lock:
             entry = self.entries.get(key)
             if entry and entry[0] > time.time():
-                return entry[1], entry[2]
+                status, result = entry[1], entry[2]
+            else:
+                status, result, ttl = self._load(site, pathId)
+                self.entries = {k: v for k, v in self.entries.items() if v[0] > time.time()}
+                self.entries[key] = (time.time() + ttl, status, result)
+        if isinstance(result, dict):
+            return status, (json.dumps(result, separators=(",", ":")).encode() if raw else renderViewer(result))
+        return status, errorPage(site, result)
+
+    def _load(self, site, pathId):
+        """Fetch a graph or safe error message for the shared HTML and JSON views."""
         target = self.sites.get(site)
         if target is None:
-            return 404, errorPage(site, "it is not a monitored SiteRM site")
-        status, ttl = 200, CACHE_TTL
+            return 404, "it is not a monitored SiteRM site", ERROR_TTL
         if not os.path.isfile(target.tokenFile):
-            return 503, errorPage(site, "oidcgen has no token for this site yet (is its Frontend reachable?)")
+            return 503, "oidcgen has no token for this site yet (is its Frontend reachable?)", ERROR_TTL
         try:
-            page = fetchTopology(target.base, site, target.tokenFile, pathId)
+            return 200, fetchGraph(target.base, site, target.tokenFile, pathId), CACHE_TTL
         except urllib.error.HTTPError as ex:
-            status, ttl, page = 502, ERROR_TTL, errorPage(site, _frontendError(ex))
+            return 502, _frontendError(ex), ERROR_TTL
         except (OSError, ValueError, TypeError) as ex:
-            status, ttl, page = 502, ERROR_TTL, errorPage(site, f"could not reach the Frontend ({type(ex).__name__})")
-        with self.lock:
-            self.entries = {k: v for k, v in self.entries.items() if v[0] > time.time()}
-            self.entries[key] = (time.time() + ttl, status, page)
-        return status, page
+            return 502, f"could not reach the Frontend ({type(ex).__name__})", ERROR_TTL
 
 
 def _siteError(ex):
@@ -772,8 +784,8 @@ class GlobalTopology:
         with self.lock:
             self._startRefresh()
 
-    def get(self, expand, full):
-        """Return (HTTP status, page) with the given sites expanded (all of them when full), or 503 while the first fetch runs."""
+    def get(self, expand, full, raw=False):
+        """Return (HTTP status, HTML or JSON graph) for the requested expanded sites or full combined view."""
         with self.lock:
             self._startRefresh()
             data = self.data
@@ -784,10 +796,10 @@ class GlobalTopology:
             if not data["sites"]:
                 return 502, errorPage(GLOBAL_NAME, "no site Frontend returned its topology")
             expanded = tuple(sorted(set(expand) & set(data["sites"])))
-            key = (expanded, full)
+            key = (expanded, full, raw)
             if key in self.pages:
                 return self.pages[key]
-        result = self._render(data, expanded, full)
+        result = self._render(data, expanded, full, raw)
         with self.lock:
             if self.data is data:
                 if len(self.pages) >= GLOBAL_PAGE_CACHE:
@@ -795,8 +807,8 @@ class GlobalTopology:
                 self.pages[key] = result
         return result
 
-    def getWorld(self):
-        """Return the world map, using the same refresh and merged topology as the combined graph."""
+    def getWorld(self, raw=False):
+        """Return the geographic HTML, using the same merged topology as the combined graph."""
         with self.lock:
             expired = self.data is not None and self.data["expires"] <= time.time()
             self._startRefresh()
@@ -810,6 +822,8 @@ class GlobalTopology:
             stale = expired and self.building
             if self.worldPage is not None:
                 return _staleWorldPage(self.worldPage) if stale else self.worldPage
+        if raw:
+            return 200, {"html": renderWorldMap(data).decode("utf-8")}
         result = 200, renderWorldMap(data)
         with self.lock:
             if self.data is data:
@@ -879,7 +893,7 @@ class GlobalTopology:
         }
 
     @staticmethod
-    def _render(data, expanded, full):
+    def _render(data, expanded, full, raw=False):
         """Render one view: collapsed sites (except expanded) as clickable site nodes, or every device when full."""
         topology = data["merged"] if full else collapseSites(data["merged"], data["sites"], expanded)
         graph = buildGraph(topology, GLOBAL_NAME)
@@ -887,6 +901,11 @@ class GlobalTopology:
         for node in graph["nodes"]:
             if node["role"] != "cloud":
                 node["site"] = node["id"].split(":", 1)[0]
+        if raw:
+            graph["failures"] = data["failures"]
+            graph["total"] = data["total"]
+            graph["sites"] = data["sites"]
+            return 200, graph
         note = _note(expanded, full, data["failures"], data["total"], data["sites"])
         try:
             return 200, renderViewer(graph, note)
@@ -930,17 +949,26 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == GLOBAL_PATH:
             query = urllib.parse.parse_qs(url.query)
             expand = [site for site in query.get("expand", [""])[0].split(",") if site][:MAX_EXPANDED]
-            self._send(*self.globalTopology.get(expand, query.get("view", [""])[0] == "full"), csp=GLOBAL_CSP)
+            asJson = query.get("format", [""])[0] == "json"
+            status, payload = self.globalTopology.get(expand, query.get("view", [""])[0] == "full", raw=asJson)
+            if asJson:
+                self._send(status, json.dumps(payload, separators=(",", ":")).encode() if isinstance(payload, dict) else payload, "application/json")
+            else:
+                self._send(status, payload, csp=GLOBAL_CSP)
             return
         if url.path == WORLD_PATH:
-            self._send(*self.globalTopology.getWorld(), csp=WORLD_CSP)
+            asJson = urllib.parse.parse_qs(url.query).get("format", [""])[0] == "json"
+            status, payload = self.globalTopology.getWorld(raw=asJson)
+            body = json.dumps(payload, separators=(",", ":")).encode() if isinstance(payload, dict) else payload
+            self._send(status, body, "application/json" if asJson else "text/html; charset=utf-8", csp=None if asJson else WORLD_CSP)
             return
         match = REQUEST_PATH.match(url.path)
         pathId = urllib.parse.parse_qs(url.query).get("path", [""])[0]
+        asJson = urllib.parse.parse_qs(url.query).get("format", [""])[0] == "json"
         if not match or len(pathId) > MAX_PATH_ID:
             self._send(404, b"not found", "text/plain")
             return
-        self._send(*self.cache.get(match.group(1), pathId))
+        self._send(*self.cache.get(match.group(1), pathId, raw=asJson), contentType="application/json" if asJson else "text/html; charset=utf-8")
 
 
 def main():

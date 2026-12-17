@@ -43,7 +43,7 @@
         "type": "row"
       },
       {
-        "description": "SiteRM topology from the site Frontend (link speeds, port-channels, device health). Refreshed every 5 minutes. Click a device or link for details (no zoom or export here); open the SiteRM Frontend for zoom and the active path filter.",
+        "description": "SiteRM topology from the site Frontend (link speeds, port-channels, device health). Refreshed every 5 minutes. Interactive controls include search, route/lens, zoom and export; active-path filtering remains available on the SiteRM Frontend.",
         "gridPos": {
           "h": 24,
           "w": 24,
@@ -51,19 +51,15 @@
           "y": 1
         },
         "id": 900,
-        "options": {
-          "code": {
-            "language": "plaintext",
-            "showLineNumbers": false,
-            "showMiniMap": false
-          },
-          "content": "<iframe src=\"/api/datasources/proxy/uid/siterm-topology/topology/T1_US_FNAL\" title=\"T1_US_FNAL topology\" loading=\"lazy\" style=\"display:block;width:100%;height:100%;border:0\"></iframe>",
-          "mode": "html"
+          "options": {
+          "combined": false,
+          "site": "T1_US_FNAL",
+          "view": "sites"
         },
-        "pluginVersion": "9.5.19",
+        "pluginVersion": "1.0.0",
         "title": "Site topology (T1_US_FNAL)",
         "transparent": true,
-        "type": "text"
+        "type": "sdnsense-siterm-topology-panel"
       },
       {
         "collapsed": false,

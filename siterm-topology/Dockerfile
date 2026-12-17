@@ -1,7 +1,7 @@
 FROM python:3.11-slim AS sources
 
 # SiteRM's graph builder and prebuilt React Flow viewer share one immutable revision.
-ARG SITERM_REF=15f197c131a93531bcf5b34ab3b71e895c6e8b2a
+ARG SITERM_REF=afe9e24e32a32b74397c9edb849834fcc58b8c54
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN git init -q /tmp/siterm && \
@@ -17,12 +17,15 @@ RUN pip3 install --no-cache-dir pyyaml==6.0.3
 
 COPY --from=sources /opt/lib /opt/lib
 COPY --from=sources /opt/topology-viewer /opt/topology-viewer
-COPY topoproxy.py /opt/topoproxy.py
-COPY world-map.svg /opt/world-map.svg
 
 ENV PYTHONPATH=/opt/lib \
     TOPO_VIEWER_DIR=/opt/topology-viewer \
     WORLD_MAP_SVG=/opt/world-map.svg
+
+COPY topoproxy.py /opt/topoproxy.py
+COPY world-map.svg /opt/world-map.svg
+COPY grafana-panel/plugin.json grafana-panel/module.js grafana-panel/build_plugin.py /opt/grafana-panel/
+RUN PYTHONPATH=/opt/lib python3 /opt/grafana-panel/build_plugin.py /opt/topoproxy.py /opt/grafana-panel/viewer.html
 
 # Reads the token files and prometheus.yml (both mode 0644) as an unprivileged user.
 USER 65534

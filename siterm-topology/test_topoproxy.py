@@ -28,9 +28,7 @@ class TopologyProxyTest(unittest.TestCase):
         """The site endpoint fetches graph JSON, including an optional path, instead of rendered HTML."""
         with mock.patch.object(topoproxy, "_fetch", return_value=json.dumps(graph()).encode()) as fetch:
             page = topoproxy.fetchTopology("https://fe.example", "T1_TEST", "/unused/token", "conn+1")
-        fetch.assert_called_once_with(
-            "https://fe.example", "T1_TEST", "/unused/token", "topo/graph?path=conn%2B1", "application/json"
-        )
+        fetch.assert_called_once_with("https://fe.example", "T1_TEST", "/unused/token", "topo/graph?path=conn%2B1", "application/json")
         self.assertIn(b"topology-viewer", page)
 
     def test_graph_payload_is_base64_not_executable_markup(self):
@@ -64,6 +62,44 @@ class TopologyProxyTest(unittest.TestCase):
         """Malformed Frontend data returns a rendering error instead of a page with missing input."""
         with self.assertRaisesRegex(TypeError, "node and edge lists"):
             topoproxy.renderViewer({"nodes": {}})
+
+    def test_html_and_json_share_one_cached_site_graph(self):
+        """The plugin and legacy HTML endpoint share one Frontend fetch and retain their representations."""
+        sites = {"T1_TEST": topoproxy.SiteTarget("https://fe.invalid", "/unused", "", None, None)}
+        cache = topoproxy.TopologyCache(sites)
+        with mock.patch.object(topoproxy, "fetchGraph", return_value=graph()) as fetch, mock.patch.object(topoproxy.os.path, "isfile", return_value=True):
+            status, raw = cache.get("T1_TEST", "", raw=True)
+            self.assertEqual((status, json.loads(raw)), (200, graph()))
+            status, page = cache.get("T1_TEST", "")
+            self.assertEqual(status, 200)
+            self.assertIn(b'topology-viewer"', page)
+        fetch.assert_called_once()
+
+    def test_combined_json_keeps_sites_and_failures(self):
+        """Grafana receives structured combined graph data and partial-failure information."""
+        data = {"merged": {}, "sites": ["T1_TEST"], "failures": {"T2_TEST": "Frontend unavailable"}, "total": 2}
+        status, result = topoproxy.GlobalTopology._render(data, (), False, raw=True)  # pylint: disable=protected-access
+        self.assertEqual(status, 200)
+        self.assertEqual(result["sites"], ["T1_TEST"])
+        self.assertEqual(result["failures"], {"T2_TEST": "Frontend unavailable"})
+        self.assertEqual(result["total"], 2)
+
+
+    def test_world_map_json_is_html_for_the_panel_not_an_executable_response(self):
+        """Map data can cross Grafana's JSON proxy, with no backend navigation script added."""
+        live = topoproxy.GlobalTopology(None)
+        live.data = {"expires": 2, "sites": ["T1_TEST"], "merged": {}, "locations": {}, "failures": {}, "total": 1}
+        with (mock.patch.object(topoproxy.time, "time", return_value=1),
+              mock.patch.object(topoproxy, "renderWorldMap", return_value=b'<svg role="img"></svg>')):
+            status, result = live.getWorld(raw=True)
+        self.assertEqual(status, 200)
+        self.assertEqual(result, {"html": '<svg role="img"></svg>'})
+
+    def test_invalid_graph_is_rejected_for_json_panel(self):
+        """Graph validation also protects the panel's JSON mode."""
+        with mock.patch.object(topoproxy, "_fetch", return_value=b'{"nodes":{}}'):
+            with self.assertRaisesRegex(ValueError, "node and edge lists"):
+                topoproxy.fetchGraph("https://fe.invalid", "T1_TEST", "/unused", "")
 
 
 if __name__ == "__main__":
