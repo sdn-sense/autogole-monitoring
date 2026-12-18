@@ -1,7 +1,7 @@
 FROM python:3.11-slim AS sources
 
 # SiteRM's graph builder and prebuilt React Flow viewer share one immutable revision.
-ARG SITERM_REF=a483a98601b4fd85023d12dfbbb0dcbf0d3bd6f4
+ARG SITERM_REF=fb8982c1474d06dc28ca61a77529b526ae6ee667
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN git init -q /tmp/siterm && \
