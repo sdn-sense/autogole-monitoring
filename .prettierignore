@@ -1,0 +1,2 @@
+# Grafana-exported dashboards are not prettier-formatted; reformatting them would bury the real changes.
+grafana-templates/
