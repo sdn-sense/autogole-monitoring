@@ -50,8 +50,12 @@ WORLD_NAME = "SiteRM world map"
 MAX_EXPANDED = 64
 GLOBAL_PAGE_CACHE = 64
 GLOBAL_WORKERS = int(os.environ.get("TOPO_GLOBAL_WORKERS", "8"))
-WORLD_MAP_FILE = os.environ.get("WORLD_MAP_SVG", os.path.join(os.path.dirname(__file__), "world-map.svg"))
-VIEWER_DIR = os.environ.get("TOPO_VIEWER_DIR", os.path.join(os.path.dirname(__file__), "viewer"))
+WORLD_MAP_FILE = os.environ.get(
+    "WORLD_MAP_SVG", os.path.join(os.path.dirname(__file__), "world-map.svg")
+)
+VIEWER_DIR = os.environ.get(
+    "TOPO_VIEWER_DIR", os.path.join(os.path.dirname(__file__), "viewer")
+)
 WORLD_WIDTH = 1200
 WORLD_HEIGHT = 600
 WORLD_REFRESH = 300
@@ -79,11 +83,15 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """Refuse redirects so the bearer token is never sent to another host."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        raise urllib.error.HTTPError(req.full_url, code, f"redirect to {newurl} refused", headers, fp)
+        raise urllib.error.HTTPError(
+            req.full_url, code, f"redirect to {newurl} refused", headers, fp
+        )
 
 
 SSL_CONTEXT = ssl.create_default_context(cafile=CA_FILE)
-OPENER = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=SSL_CONTEXT))
+OPENER = urllib.request.build_opener(
+    _NoRedirect, urllib.request.HTTPSHandler(context=SSL_CONTEXT)
+)
 
 
 class SiteTarget(NamedTuple):
@@ -110,7 +118,11 @@ def _siteNames(conf):
     """Return the site names a Frontend config serves (general.sites, or the older general.sitename)."""
     general = conf.get("general") or {}
     names = general.get("sites") or general.get("sitename") or []
-    return [names] if isinstance(names, str) else [name for name in names if isinstance(name, str)]
+    return (
+        [names]
+        if isinstance(names, str)
+        else [name for name in names if isinstance(name, str)]
+    )
 
 
 def _frontendUrl(webdomain):
@@ -155,21 +167,40 @@ def loadSites(repoDir, tokenDir):  # pylint: disable=too-many-locals
     for dirName in sorted(os.listdir(repoDir)):
         siteDir = os.path.join(repoDir, dirName)
         mapping = os.path.join(siteDir, "mapping.yaml")
-        if dirName.startswith(".") or os.path.isfile(os.path.join(siteDir, "disabled")) or not os.path.isfile(mapping):
+        if (
+            dirName.startswith(".")
+            or os.path.isfile(os.path.join(siteDir, "disabled"))
+            or not os.path.isfile(mapping)
+        ):
             continue
         tokenFile = os.path.join(tokenDir, f"oidc-{dirName.lower()}.token")
         entries = _loadYaml(mapping)
         for entry in entries.values() if isinstance(entries, dict) else []:
-            if not isinstance(entry, dict) or entry.get("type") != "FE" or not entry.get("config"):
+            if (
+                not isinstance(entry, dict)
+                or entry.get("type") != "FE"
+                or not entry.get("config")
+            ):
                 continue
             conf = _loadYaml(os.path.join(siteDir, str(entry["config"]), "main.yaml"))
-            base = _frontendUrl((conf.get("general") or {}).get("webdomain")) if isinstance(conf, dict) else None
+            base = (
+                _frontendUrl((conf.get("general") or {}).get("webdomain"))
+                if isinstance(conf, dict)
+                else None
+            )
             for site in _siteNames(conf) if base else []:
                 siteConfig = conf.get(site) if isinstance(conf.get(site), dict) else {}
                 domain = siteConfig.get("domain")
                 latitude, longitude = _siteCoordinates(site, siteConfig)
                 sites.setdefault(
-                    site, SiteTarget(base, tokenFile, domain if isinstance(domain, str) else "", latitude, longitude)
+                    site,
+                    SiteTarget(
+                        base,
+                        tokenFile,
+                        domain if isinstance(domain, str) else "",
+                        latitude,
+                        longitude,
+                    ),
                 )
     return sites
 
@@ -193,7 +224,10 @@ class SiteMap:
                 try:
                     self.sites = loadSites(self.repoDir, self.tokenDir)
                 except OSError as ex:
-                    print(f"Keeping previous site list, cannot read {self.repoDir}: {ex}", flush=True)
+                    print(
+                        f"Keeping previous site list, cannot read {self.repoDir}: {ex}",
+                        flush=True,
+                    )
                 # Until oidcgen has cloned the repo, look again soon.
                 self.nextScan = time.time() + (RESCAN if self.sites else 10)
             return dict(self.sites)
@@ -208,7 +242,9 @@ def _fetch(base, site, tokenFile, resource, accept):
     with open(tokenFile, "r", encoding="utf-8") as fd:
         token = fd.read().strip()
     url = f"{base}/api/{urllib.parse.quote(site)}/{resource}"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "Accept": accept})
+    req = urllib.request.Request(
+        url, headers={"Authorization": f"Bearer {token}", "Accept": accept}
+    )
     with OPENER.open(req, timeout=TIMEOUT) as resp:
         body = resp.read(MAX_BYTES + 1)
     if len(body) > MAX_BYTES:
@@ -241,7 +277,9 @@ def renderViewer(graph, note=""):
         f'<style>{css}</style></head><body><div id="root"></div>'
         f"<script>{js}</script></body></html>"
     )
-    payload = base64.b64encode(json.dumps(graph, separators=(",", ":")).encode()).decode("ascii")
+    payload = base64.b64encode(
+        json.dumps(graph, separators=(",", ":")).encode()
+    ).decode("ascii")
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(str(graph.get("name") or "Site topology"))}</title><style>html,body{{height:100%;margin:0}}iframe{{display:block;width:100%;height:100%;border:0}}</style>
 <script>
@@ -261,8 +299,12 @@ def fetchGraph(base, site, tokenFile, pathId):
     query = {"path": pathId} if pathId else {}
     resource = "topo/graph" + ("?" + urllib.parse.urlencode(query) if query else "")
     graph = json.loads(_fetch(base, site, tokenFile, resource, "application/json"))
-    if not isinstance(graph, dict) or not isinstance(graph.get("nodes"), list) or not isinstance(graph.get("edges"), list):
-        raise ValueError("topology graph must contain node and edge lists")
+    if (
+        not isinstance(graph, dict)
+        or not isinstance(graph.get("nodes"), list)
+        or not isinstance(graph.get("edges"), list)
+    ):
+        raise ValueError("topology graph must contain node and edge lists")  # noqa: TRY004 - callers catch ValueError
     return graph
 
 
@@ -273,7 +315,9 @@ def fetchTopology(base, site, tokenFile, pathId):
 
 def fetchTopologyJson(base, site, tokenFile):
     """Fetch the topology.json content of one site from its Frontend."""
-    topology = json.loads(_fetch(base, site, tokenFile, "topo/gettopology", "application/json"))
+    topology = json.loads(
+        _fetch(base, site, tokenFile, "topo/gettopology", "application/json")
+    )
     if not isinstance(topology, dict):
         raise ValueError("topology is not a JSON object")  # noqa: TRY004
     return topology
@@ -282,7 +326,11 @@ def fetchTopologyJson(base, site, tokenFile):
 def _aliasParts(alias):
     """Return (domain, device, port) of an isAlias URN, or None if it is not one."""
     parts = str(alias).split(":")
-    if len(parts) < 6 or ":".join(parts[:3]) != URN_PREFIX or not all(parts[i] for i in (3, -2, -1)):
+    if (
+        len(parts) < 6
+        or ":".join(parts[:3]) != URN_PREFIX
+        or not all(parts[i] for i in (3, -2, -1))
+    ):
         return None
     return parts[3], parts[-2], parts[-1]
 
@@ -303,7 +351,10 @@ def _siteDevices(site, topology, devices):
         if info.get("type") == "cloud":
             clouds.append((str(info.get("name", "")), links))
         elif info.get("type") in ("switch", "server", "lan"):
-            devices[f"{site}:{name}"] = {"DeviceInfo": {**info, "name": f"{site}:{name}"}, "topo": links}
+            devices[f"{site}:{name}"] = {
+                "DeviceInfo": {**info, "name": f"{site}:{name}"},
+                "topo": links,
+            }
     return clouds
 
 
@@ -316,18 +367,35 @@ def mergeTopologies(topologies, domains):
     merged, clouds = {}, []
     for site in sorted(topologies):
         clouds.extend(_siteDevices(site, topologies[site], merged))
-    siteByDomain = {domain: site for site, domain in sorted(domains.items()) if domain and site in topologies}
+    siteByDomain = {
+        domain: site
+        for site, domain in sorted(domains.items())
+        if domain and site in topologies
+    }
     seen = set()
     # When both sites report one link, keep the report that lists port-channel members.
     reports = sorted(
-        ((alias, port, link) for alias, links in clouds for port, link in links.items()),
+        (
+            (alias, port, link)
+            for alias, links in clouds
+            for port, link in links.items()
+        ),
         key=lambda report: not report[2].get("members"),
     )
     for alias, remotePort, link in reports:
         parts = _aliasParts(alias)
-        peer = f"{siteByDomain[parts[0]]}:{parts[1]}" if parts and parts[0] in siteByDomain else None
+        peer = (
+            f"{siteByDomain[parts[0]]}:{parts[1]}"
+            if parts and parts[0] in siteByDomain
+            else None
+        )
         if peer in merged:
-            pair = frozenset(((peer, portKey(remotePort)), (link["device"], portKey(link.get("localport") or ""))))
+            pair = frozenset(
+                (
+                    (peer, portKey(remotePort)),
+                    (link["device"], portKey(link.get("localport") or "")),
+                )
+            )
             if pair in seen:
                 continue
             if remotePort not in merged[peer]["topo"]:
@@ -335,14 +403,20 @@ def mergeTopologies(topologies, domains):
                 # WAN entry shape (dict port, localport, members) on the remote device, so port-channel members still expand.
                 merged[peer]["topo"][remotePort] = link
                 continue
-        _addToCloud(merged, parts, f"{parts[1]}:{remotePort}" if parts else alias or "unknown", link)
+        _addToCloud(
+            merged,
+            parts,
+            f"{parts[1]}:{remotePort}" if parts else alias or "unknown",
+            link,
+        )
     return merged
 
 
 def _addToCloud(merged, parts, port, link):
     """Add one WAN link to the cloud of its remote domain ("unknown" without a parsed alias); port names the remote end."""
     cloud = merged.setdefault(
-        parts[0] if parts else "unknown", {"DeviceInfo": {"type": "cloud", "name": ""}, "topo": {}}
+        parts[0] if parts else "unknown",
+        {"DeviceInfo": {"type": "cloud", "name": ""}, "topo": {}},
     )
     key, count = port, 1
     while key in cloud["topo"]:
@@ -372,12 +446,18 @@ def _collapseLink(link, siteNodes):
         # WAN entry shape: the peer's ports are localport and the port-channel members.
         link["localport"] = _prefixed(str(link.get("localport") or ""), short)
         if isinstance(link.get("members"), dict):
-            link["members"] = {f"{short}:{member}": speed for member, speed in link["members"].items()}
+            link["members"] = {
+                f"{short}:{member}": speed for member, speed in link["members"].items()
+            }
         if isinstance(link.get("membersdown"), list):
-            link["membersdown"] = [f"{short}:{member}" for member in link["membersdown"]]
+            link["membersdown"] = [
+                f"{short}:{member}" for member in link["membersdown"]
+            ]
     else:
         link["port"] = _prefixed(str(link.get("port") or ""), short)
-        link["remoteportchannel"] = _prefixed(str(link.get("remoteportchannel") or ""), short)
+        link["remoteportchannel"] = _prefixed(
+            str(link.get("remoteportchannel") or ""), short
+        )
     return link
 
 
@@ -387,25 +467,40 @@ def collapseSites(merged, sites, expanded):
     Links between devices of one collapsed site become self links, which buildGraph drops; port names keep the device name.
     """
     siteNodes = {
-        name: _siteOf(name, entry) for name, entry in merged.items() if _siteOf(name, entry) not in (None, *expanded)
+        name: _siteOf(name, entry)
+        for name, entry in merged.items()
+        if _siteOf(name, entry) not in (None, *expanded)
     }
-    out = {site: {"DeviceInfo": {"type": "site", "name": site}, "topo": {}} for site in sites if site not in expanded}
+    out = {
+        site: {"DeviceInfo": {"type": "site", "name": site}, "topo": {}}
+        for site in sites
+        if site not in expanded
+    }
     for name, entry in merged.items():
-        links = {port: _collapseLink(link, siteNodes) for port, link in entry["topo"].items()}
+        links = {
+            port: _collapseLink(link, siteNodes) for port, link in entry["topo"].items()
+        }
         if name not in siteNodes:
             out[name] = {**entry, "topo": links}
             continue
         short = name.split(":", 1)[1]
         for port, link in links.items():
             if not isinstance(link.get("port"), dict) and link.get("portchannel"):
-                link = {**link, "portchannel": _prefixed(str(link["portchannel"]), short)}
+                link = {
+                    **link,
+                    "portchannel": _prefixed(str(link["portchannel"]), short),
+                }
             out[siteNodes[name]]["topo"][f"{short}:{port}"] = link
     return out
 
 
 def _expandQuery(sites):
     """Return the relative URL of the combined page with these sites expanded (all collapsed when empty)."""
-    return "?" + urllib.parse.urlencode({"expand": ",".join(sorted(sites))}) if sites else "?"
+    return (
+        "?" + urllib.parse.urlencode({"expand": ",".join(sorted(sites))})
+        if sites
+        else "?"
+    )
 
 
 def _note(expanded, full, failures, total, sites=()):
@@ -430,8 +525,12 @@ def _note(expanded, full, failures, total, sites=()):
             ]
             parts.append(f'Expanded: {", ".join(links)}. <a href="?">Collapse all</a>')
     if failures:
-        missing = "; ".join(f"{site}: {reason}" for site, reason in sorted(failures.items()))
-        parts.append(f"{total - len(failures)} of {total} sites shown. Missing: {html.escape(missing)}")
+        missing = "; ".join(
+            f"{site}: {reason}" for site, reason in sorted(failures.items())
+        )
+        parts.append(
+            f"{total - len(failures)} of {total} sites shown. Missing: {html.escape(missing)}"
+        )
     return f'<div class="st-note" style="{NOTE_STYLE}">{"<br>".join(parts)}</div>'
 
 
@@ -469,7 +568,9 @@ def siteConnections(merged, siteByDomain=None):
             sourceSite = siteByDomain.get(device)
         if not sourceSite:
             continue
-        for ownPort, link in sorted(entry.get("topo", {}).items(), key=lambda item: str(item[0])):
+        for ownPort, link in sorted(
+            entry.get("topo", {}).items(), key=lambda item: str(item[0])
+        ):
             if not isinstance(link, dict) or not isinstance(link.get("device"), str):
                 continue
             peer = link["device"]
@@ -480,7 +581,12 @@ def siteConnections(merged, siteByDomain=None):
             if peerSite is None or peerSite == sourceSite:
                 continue
             pair = tuple(sorted((sourceSite, peerSite)))
-            remotePort = link.get("localport") or link.get("port") or link.get("remoteportchannel") or ""
+            remotePort = (
+                link.get("localport")
+                or link.get("port")
+                or link.get("remoteportchannel")
+                or ""
+            )
             endpoints = tuple(
                 sorted(
                     (
@@ -491,7 +597,11 @@ def siteConnections(merged, siteByDomain=None):
             )
             connections.setdefault(pair, set()).add(endpoints)
     return [
-        {"source": source, "target": target, "links": len(connections[(source, target)])}
+        {
+            "source": source,
+            "target": target,
+            "links": len(connections[(source, target)]),
+        }
         for source, target in sorted(connections)
     ]
 
@@ -519,7 +629,10 @@ def mapPositions(locations):
             angle = -math.pi / 2 + index * 2 * math.pi / len(sites)
             posX = centerX + radius * math.cos(angle)
             posY = centerY + radius * math.sin(angle)
-            positions[site] = (min(WORLD_WIDTH - 8, max(8, posX)), min(WORLD_HEIGHT - 8, max(8, posY)))
+            positions[site] = (
+                min(WORLD_WIDTH - 8, max(8, posX)),
+                min(WORLD_HEIGHT - 8, max(8, posY)),
+            )
     return positions
 
 
@@ -538,7 +651,9 @@ def _arcPaths(start, end):
     for shift in (-WORLD_WIDTH, 0, WORLD_WIDTH):
         shifted = (startX + shift, controlX + shift, endX + shift)
         if max(shifted) >= 0 and min(shifted) <= WORLD_WIDTH:
-            paths.append(f"M{shifted[0]:.2f},{startY:.2f} Q{shifted[1]:.2f},{controlY:.2f} {shifted[2]:.2f},{endY:.2f}")
+            paths.append(
+                f"M{shifted[0]:.2f},{startY:.2f} Q{shifted[1]:.2f},{controlY:.2f} {shifted[2]:.2f},{endY:.2f}"
+            )
     return paths
 
 
@@ -548,14 +663,20 @@ def _worldGeometry():
         with open(WORLD_MAP_FILE, "r", encoding="utf-8") as fd:
             source = fd.read()
         start, end = source.find("<svg"), source.rfind("</svg>")
-        body = source[source.find(">", start) + 1 : end] if start >= 0 and end >= 0 else ""
+        body = (
+            source[source.find(">", start) + 1 : end] if start >= 0 and end >= 0 else ""
+        )
         if not body or "<script" in body.lower():
             raise ValueError("invalid world map SVG")
         return re.sub(r"<title>.*?</title>", "", body, count=1, flags=re.DOTALL)
     except (OSError, ValueError) as ex:
         print(f"World map asset unavailable: {type(ex).__name__}: {ex}", flush=True)
-        meridians = "".join(f'<path d="M{x},0V{WORLD_HEIGHT}"/>' for x in range(0, WORLD_WIDTH + 1, 200))
-        parallels = "".join(f'<path d="M0,{y}H{WORLD_WIDTH}"/>' for y in range(0, WORLD_HEIGHT + 1, 100))
+        meridians = "".join(
+            f'<path d="M{x},0V{WORLD_HEIGHT}"/>' for x in range(0, WORLD_WIDTH + 1, 200)
+        )
+        parallels = "".join(
+            f'<path d="M0,{y}H{WORLD_WIDTH}"/>' for y in range(0, WORLD_HEIGHT + 1, 100)
+        )
         return f'<rect x="0" y="0" width="{WORLD_WIDTH}" height="{WORLD_HEIGHT}" rx="18"/>{meridians}{parallels}'
 
 
@@ -618,9 +739,16 @@ def renderWorldMap(data):  # pylint: disable=too-many-locals
     """Render a responsive, script-free SVG world map from cached GlobalTopology data."""
     locations = {}
     for site, location in data.get("locations", {}).items():
-        if not isinstance(site, str) or not isinstance(location, (list, tuple)) or len(location) != 2:
+        if (
+            not isinstance(site, str)
+            or not isinstance(location, (list, tuple))
+            or len(location) != 2
+        ):
             continue
-        latitude, longitude = _number(location[0], -90, 90), _number(location[1], -180, 180)
+        latitude, longitude = (
+            _number(location[0], -90, 90),
+            _number(location[1], -180, 180),
+        )
         if latitude is not None and longitude is not None:
             locations[site] = (latitude, longitude)
     positions = mapPositions(locations)
@@ -632,7 +760,9 @@ def renderWorldMap(data):  # pylint: disable=too-many-locals
     failures = data.get("failures", {})
     connections = [
         edge
-        for edge in siteConnections(data.get("merged", {}), data.get("siteByDomain", {}))
+        for edge in siteConnections(
+            data.get("merged", {}), data.get("siteByDomain", {})
+        )
         if edge["source"] in positions and edge["target"] in positions
     ]
 
@@ -653,13 +783,17 @@ def renderWorldMap(data):  # pylint: disable=too-many-locals
     for index, site in enumerate(sorted(positions)):
         latitude, longitude = locations[site]
         isOnline = site in online
-        state = "Topology live" if isOnline else failures.get(site, "Topology unavailable")
+        state = (
+            "Topology live" if isOnline else failures.get(site, "Topology unavailable")
+        )
         title = html.escape(f"{site} · {latitude:.4f}, {longitude:.4f} · {state}")
         label = html.escape(site)
         href = "topology/" + urllib.parse.quote(site, safe="")
         posX, posY = positions[site]
         clustered = locationCounts[(round(latitude, 7), round(longitude, 7))] > 1
-        css = ("site" if isOnline else "site offline") + (" clustered" if clustered else "")
+        css = ("site" if isOnline else "site offline") + (
+            " clustered" if clustered else ""
+        )
         siteMarkup.append(
             f'<a class="{css}" href="{href}" aria-label="{title}" data-site="{index}"><title>{title}</title>'
             f'<circle class="halo" cx="{posX:.2f}" cy="{posY:.2f}" r="11"/><circle class="dot" cx="{posX:.2f}" cy="{posY:.2f}" r="5"/>'
@@ -670,10 +804,16 @@ def renderWorldMap(data):  # pylint: disable=too-many-locals
     onlineCount = len(online)
     missing = max(0, total - len(locations))
     wanLinks = sum(edge["links"] for edge in connections)
-    updated = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(data.get("updated", time.time())))
+    updated = time.strftime(
+        "%Y-%m-%d %H:%M UTC", time.gmtime(data.get("updated", time.time()))
+    )
     locationNote = f" · {missing} without coordinates" if missing else ""
-    grid = "".join(f'<path d="M{x},0V{WORLD_HEIGHT}"/>' for x in range(0, WORLD_WIDTH + 1, 200))
-    grid += "".join(f'<path d="M0,{y}H{WORLD_WIDTH}"/>' for y in range(0, WORLD_HEIGHT + 1, 100))
+    grid = "".join(
+        f'<path d="M{x},0V{WORLD_HEIGHT}"/>' for x in range(0, WORLD_WIDTH + 1, 200)
+    )
+    grid += "".join(
+        f'<path d="M0,{y}H{WORLD_WIDTH}"/>' for y in range(0, WORLD_HEIGHT + 1, 100)
+    )
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="refresh" content="{WORLD_REFRESH}"><title>{WORLD_NAME}</title><style>{WORLD_STYLE}</style></head><body>
 <header class="topbar"><div class="brand"><div class="eyebrow">SENSE / SiteRM</div><h1>Global network topology</h1></div>
@@ -734,10 +874,16 @@ class TopologyCache:
                 status, result = entry[1], entry[2]
             else:
                 status, result, ttl = self._load(site, pathId)
-                self.entries = {k: v for k, v in self.entries.items() if v[0] > time.time()}
+                self.entries = {
+                    k: v for k, v in self.entries.items() if v[0] > time.time()
+                }
                 self.entries[key] = (time.time() + ttl, status, result)
         if isinstance(result, dict):
-            return status, (json.dumps(result, separators=(",", ":")).encode() if raw else renderViewer(result))
+            return status, (
+                json.dumps(result, separators=(",", ":")).encode()
+                if raw
+                else renderViewer(result)
+            )
         return status, errorPage(site, result)
 
     def _load(self, site, pathId):
@@ -746,9 +892,17 @@ class TopologyCache:
         if target is None:
             return 404, "it is not a monitored SiteRM site", ERROR_TTL
         if not os.path.isfile(target.tokenFile):
-            return 503, "oidcgen has no token for this site yet (is its Frontend reachable?)", ERROR_TTL
+            return (
+                503,
+                "oidcgen has no token for this site yet (is its Frontend reachable?)",
+                ERROR_TTL,
+            )
         try:
-            return 200, fetchGraph(target.base, site, target.tokenFile, pathId), CACHE_TTL
+            return (
+                200,
+                fetchGraph(target.base, site, target.tokenFile, pathId),
+                CACHE_TTL,
+            )
         except urllib.error.HTTPError as ex:
             return 502, _frontendError(ex), ERROR_TTL
         except (OSError, ValueError, TypeError) as ex:
@@ -775,7 +929,9 @@ class GlobalTopology:
 
     def _startRefresh(self):
         """Start at most one background refresh. Caller must hold self.lock."""
-        if (self.data is None or self.data["expires"] <= time.time()) and not self.building:
+        if (
+            self.data is None or self.data["expires"] <= time.time()
+        ) and not self.building:
             self.building = True
             threading.Thread(target=self._refresh, daemon=True).start()
 
@@ -790,11 +946,16 @@ class GlobalTopology:
             self._startRefresh()
             data = self.data
             if data is None:
-                return 503, errorPage(GLOBAL_NAME, "the combined topology is being built, reload in a minute")
+                return 503, errorPage(
+                    GLOBAL_NAME,
+                    "the combined topology is being built, reload in a minute",
+                )
             if "error" in data:
                 return 502, errorPage(GLOBAL_NAME, data["error"])
             if not data["sites"]:
-                return 502, errorPage(GLOBAL_NAME, "no site Frontend returned its topology")
+                return 502, errorPage(
+                    GLOBAL_NAME, "no site Frontend returned its topology"
+                )
             expanded = tuple(sorted(set(expand) & set(data["sites"])))
             key = (expanded, full, raw)
             if key in self.pages:
@@ -815,7 +976,9 @@ class GlobalTopology:
             data = self.data
             if data is None:
                 return 503, errorPage(
-                    WORLD_NAME, "the site data is being built, reload in a moment", refresh=WORLD_LOADING_REFRESH
+                    WORLD_NAME,
+                    "the site data is being built, reload in a moment",
+                    refresh=WORLD_LOADING_REFRESH,
                 )
             if "error" in data:
                 return 502, errorPage(WORLD_NAME, data["error"])
@@ -836,8 +999,13 @@ class GlobalTopology:
             data = self.build()
         except Exception as ex:  # pylint: disable=broad-except  # noqa: BLE001
             # A daemon thread must never die silently with building stuck at True.
-            print(f"Combined topology build failed: {type(ex).__name__}: {ex}", flush=True)
-            data = {"expires": time.time() + ERROR_TTL, "error": "the combined topology could not be built"}
+            print(
+                f"Combined topology build failed: {type(ex).__name__}: {ex}", flush=True
+            )
+            data = {
+                "expires": time.time() + ERROR_TTL,
+                "error": "the combined topology could not be built",
+            }
         with self.lock:
             if "error" in data and self.data is not None and "error" not in self.data:
                 data = {**self.data, "expires": data["expires"]}
@@ -855,7 +1023,9 @@ class GlobalTopology:
             futures = {}
             for site, target in sorted(targets.items()):
                 if os.path.isfile(target.tokenFile):
-                    futures[site] = pool.submit(fetchTopologyJson, target.base, site, target.tokenFile)
+                    futures[site] = pool.submit(
+                        fetchTopologyJson, target.base, site, target.tokenFile
+                    )
                 else:
                     failures[site] = "oidcgen has no token for this site yet"
             for site, future in futures.items():
@@ -870,7 +1040,11 @@ class GlobalTopology:
         targets = self.sites.all()
         topologies, failures = self._fetchAll(targets)
         merged = (
-            mergeTopologies(topologies, {site: target.domain for site, target in targets.items()}) if topologies else {}
+            mergeTopologies(
+                topologies, {site: target.domain for site, target in targets.items()}
+            )
+            if topologies
+            else {}
         )
         siteByDomain = {}
         for site, target in sorted(targets.items()):
@@ -895,7 +1069,11 @@ class GlobalTopology:
     @staticmethod
     def _render(data, expanded, full, raw=False):
         """Render one view: collapsed sites (except expanded) as clickable site nodes, or every device when full."""
-        topology = data["merged"] if full else collapseSites(data["merged"], data["sites"], expanded)
+        topology = (
+            data["merged"]
+            if full
+            else collapseSites(data["merged"], data["sites"], expanded)
+        )
         graph = buildGraph(topology, GLOBAL_NAME)
         # Keep the site's own name on merged devices so the viewer lays out per-site frames.
         for node in graph["nodes"]:
@@ -911,14 +1089,18 @@ class GlobalTopology:
             return 200, renderViewer(graph, note)
         except (OSError, ValueError, TypeError) as ex:
             print(f"Combined topology render failed: {ex}", flush=True)
-            return 502, errorPage(GLOBAL_NAME, f"the diagram could not be rendered ({type(ex).__name__})")
+            return 502, errorPage(
+                GLOBAL_NAME, f"the diagram could not be rendered ({type(ex).__name__})"
+            )
 
 
 def authorized(header):
     """Return True if the Authorization header has the configured basic auth credentials (or none are set)."""
     if not AUTH_PASSWORD:
         return True
-    expected = "Basic " + base64.b64encode(f"{AUTH_USER}:{AUTH_PASSWORD}".encode()).decode("ascii")
+    expected = "Basic " + base64.b64encode(
+        f"{AUTH_USER}:{AUTH_PASSWORD}".encode()
+    ).decode("ascii")
     return hmac.compare_digest((header or "").encode(), expected.encode())
 
 
@@ -931,7 +1113,10 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, status, body, contentType="text/html; charset=utf-8", csp=None):
         self.send_response(status)
         self.send_header("Content-Type", contentType)
-        for key, val in {**RESPONSE_HEADERS, **({"Content-Security-Policy": csp} if csp else {})}.items():
+        for key, val in {
+            **RESPONSE_HEADERS,
+            **({"Content-Security-Policy": csp} if csp else {}),
+        }.items():
             self.send_header(key, val)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -948,19 +1133,38 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == GLOBAL_PATH:
             query = urllib.parse.parse_qs(url.query)
-            expand = [site for site in query.get("expand", [""])[0].split(",") if site][:MAX_EXPANDED]
+            expand = [site for site in query.get("expand", [""])[0].split(",") if site][
+                :MAX_EXPANDED
+            ]
             asJson = query.get("format", [""])[0] == "json"
-            status, payload = self.globalTopology.get(expand, query.get("view", [""])[0] == "full", raw=asJson)
+            status, payload = self.globalTopology.get(
+                expand, query.get("view", [""])[0] == "full", raw=asJson
+            )
             if asJson:
-                self._send(status, json.dumps(payload, separators=(",", ":")).encode() if isinstance(payload, dict) else payload, "application/json")
+                self._send(
+                    status,
+                    json.dumps(payload, separators=(",", ":")).encode()
+                    if isinstance(payload, dict)
+                    else payload,
+                    "application/json",
+                )
             else:
                 self._send(status, payload, csp=GLOBAL_CSP)
             return
         if url.path == WORLD_PATH:
             asJson = urllib.parse.parse_qs(url.query).get("format", [""])[0] == "json"
             status, payload = self.globalTopology.getWorld(raw=asJson)
-            body = json.dumps(payload, separators=(",", ":")).encode() if isinstance(payload, dict) else payload
-            self._send(status, body, "application/json" if asJson else "text/html; charset=utf-8", csp=None if asJson else WORLD_CSP)
+            body = (
+                json.dumps(payload, separators=(",", ":")).encode()
+                if isinstance(payload, dict)
+                else payload
+            )
+            self._send(
+                status,
+                body,
+                "application/json" if asJson else "text/html; charset=utf-8",
+                csp=None if asJson else WORLD_CSP,
+            )
             return
         match = REQUEST_PATH.match(url.path)
         pathId = urllib.parse.parse_qs(url.query).get("path", [""])[0]
@@ -968,13 +1172,19 @@ class Handler(BaseHTTPRequestHandler):
         if not match or len(pathId) > MAX_PATH_ID:
             self._send(404, b"not found", "text/plain")
             return
-        self._send(*self.cache.get(match.group(1), pathId, raw=asJson), contentType="application/json" if asJson else "text/html; charset=utf-8")
+        self._send(
+            *self.cache.get(match.group(1), pathId, raw=asJson),
+            contentType="application/json" if asJson else "text/html; charset=utf-8",
+        )
 
 
 def main():
     """Start the server."""
     if not AUTH_PASSWORD:
-        print("WARNING: TOPO_PASSWORD is not set; the topology service accepts unauthenticated requests.", flush=True)
+        print(
+            "WARNING: TOPO_PASSWORD is not set; the topology service accepts unauthenticated requests.",
+            flush=True,
+        )
     sites = SiteMap(REPO_DIR, TOKEN_DIR)
     Handler.cache = TopologyCache(sites)
     Handler.globalTopology = GlobalTopology(sites)
