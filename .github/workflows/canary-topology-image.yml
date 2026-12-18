@@ -1,0 +1,69 @@
+name: Canary SiteRM topology image
+
+on:
+  push:
+    branches: [feature/topology-graph-api]
+  workflow_dispatch: null
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: topology-canary-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+
+      - name: Build and test image
+        id: test
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: siterm-topology
+          file: siterm-topology/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          provenance: false
+          tags: topology-canary-test:local
+
+      - name: Run sidecar regression tests
+        run: docker run --rm --entrypoint python3 --mount=type=bind,src="$PWD/siterm-topology",dst=/src,readonly topology-canary-test:local /src/test_topoproxy.py -v
+
+      - name: Log in to fork GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish immutable canary image
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: siterm-topology
+          file: siterm-topology/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ghcr.io/${{ github.repository_owner }}/autogole-monitoring:canary-${{ github.sha }}
+
+      - name: Verify published digest
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/autogole-monitoring:canary-${{ github.sha }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          test -n "$DIGEST"
+          docker buildx imagetools inspect "$IMAGE"
+          printf 'image_ref=%s@%s\n' "$IMAGE" "$DIGEST" >> "$GITHUB_OUTPUT"
+          printf 'Published immutable canary image: %s@%s\n' "$IMAGE" "$DIGEST" >> "$GITHUB_STEP_SUMMARY"

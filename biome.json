@@ -1,0 +1,23 @@
+{
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "suspicious": {
+        "useBiomeIgnoreFolder": "off"
+      }
+    }
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/grafana-templates",
+      "!**/*.yaml",
+      "!**/*.yml",
+      "!**/*.md",
+      "!**/*.MD"
+    ]
+  }
+}
