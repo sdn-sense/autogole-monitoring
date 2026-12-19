@@ -81,21 +81,19 @@ class SlackAPI():
 
 
 class GrafanaUpdate():
-    """Autogole SENSE Grafana Alerts/Folders/Dashboards auto updater"""
+    """Autogole SENSE Grafana Folders/Dashboards auto updater"""
     def __init__(self, config):
         self.config = config
         self.grafanaapi = GrafanaApi.from_url(
                                      url=self.config['api_url'],
                                      credential=self.config['api_key'])
         self.dashboards = {}
-        self.alerts = {}
         self.folders = {}
         self.loadAll()
 
     def loadAll(self):
-        """Load all Dashboards, Alerts, Folders"""
+        """Load all Dashboards, Folders"""
         self.getDashboards()
-        self.getAlerts()
         self.getFolders()
 
     def getOrganizationConfig(self):
@@ -146,83 +144,6 @@ class GrafanaUpdate():
             # General is default and not returned by Grafana API
             print(f"Folder {name} is not configured.")
         return None
-
-    def getAlerts(self):
-        """Get all alerts"""
-        self.alerts = {}
-        for item in self.grafanaapi.notifications.get_channels():
-            self.alerts.setdefault(item['name'], [])
-            self.alerts[item['name']].append(item)
-
-    def getAlertID(self, name):
-        """Get Alert ID by Name. Default is UNCONFIGURED_WEBHOOKS"""
-        if name in self.alerts:
-            return self.alerts[name]
-        return []
-
-    def createAlerts(self):
-        """Create Alerts in Grafana"""
-        def createSlackAlert(key, vals):
-            if 'url' not in vals or 'recipient' not in vals:
-                print(f'Alert channel wrongly configured for {key}. missing url or recipient')
-                return {}
-            out = {'type': '', 'frequency': '', 'sendReminder': False,
-                   'isDefault': False, 'settings': {'url': '', 'recipient': ''}}
-            out['name'] = key
-            out['type'] = vals.get('type', 'slack')
-            out['frequency'] = vals.get('frequency', '24h')
-            out['sendReminder'] = bool(vals.get('sendReminder', False))
-            out['settings']['url'] = vals['url']
-            out['settings']['recipient'] = vals['recipient']
-            return out
-        def createEmailAlert(key, vals):
-            if 'addresses' not in vals:
-                print(f'Alert channel wrongly configured for {key}. missing addresses key')
-                return {}
-            out = {'type': '', 'frequency': '', 'sendReminder': False,
-                   'isDefault': False, 'settings': {'singleEmail': '', 'addresses': ''}}
-            out['name'] = key
-            out['type'] = vals.get('type', 'email')
-            out['frequency'] = vals.get('frequency', '24h')
-            out['sendReminder'] = bool(vals.get('sendReminder', False))
-            out['disableResolveMessage'] = bool(vals.get('disableResolveMessage', False))
-            out['isDefault'] = bool(vals.get('isDefault', False))
-            out['secureFields'] = {}
-            out['settings']['autoResolve'] = bool(vals.get('autoResolve', True))
-            out['settings']['httpMethod'] = vals.get('httpMethod', 'POST')
-            out['settings']['severity'] = vals.get('severity', 'critical')
-            out['settings']['uploadImage'] = bool(vals.get('uploadImage', True))
-            out['settings']['singleEmail'] = bool(vals.get('singleEmail', False))
-            out['settings']['addresses'] = vals['addresses']
-            return out
-
-        def alertPresent(confAlert, grafanaAlert):
-            """Check if alert is already present"""
-            retType = False
-            if 'type' in confAlert and confAlert['type'] in ['slack', 'email']:
-                for item in grafanaAlert:
-                    if item['type']  == confAlert['type']:
-                        retType = True
-            return retType
-
-        self.getAlerts()
-        for key, vals in self.config['alert_channels'].items():
-            if isinstance(vals, dict):
-                vals = [vals]
-            for val in vals:
-                nkey = f"{key}-{val['type']}"
-                if alertPresent(val, self.alerts.get(nkey, [])):
-                    print(f"Alert {nkey} already present")
-                    continue
-                out = {}
-                if 'type' in val and val['type'] == 'slack':
-                    out = createSlackAlert(nkey, val)
-                elif 'type' in val and val['type'] == 'email':
-                    out = createEmailAlert(nkey, val)
-                if out:
-                    print(out)
-                    self.grafanaapi.notifications.create_channel(out)
-        self.getAlerts()
 
 class Worker(GrafanaUpdate, SlackAPI):
     """Inheritance Worker"""
@@ -321,21 +242,9 @@ def addDashboard(sitename, software, worker, **kwargs):
         src = f'../grafana-templates/dashboards/overwrite-{sitename}.json'
     dst = f'../grafana-templates/deployed-dashboards/{sitename}.json'
     dashbJson = readFile(src)
-    # 1. Get Alarm IDs and replace REPLACEME_SITENAME, REPLACEME_SOFTWARE,
-    # REPLACEME_NOTIFICATION_ALL, REPLACEME_NOTIFICATION_SITE
-    notifications = []
-    alertPresent = False
-    for notif in [f'ALL_{software}_ENDPOINTS', sitename]:
-        for key in ["slack", "email"]:
-            notfAll = worker.getAlertID(f"{notif}-{key}")
-            for notfOut in notfAll:
-                notifications.append({'uid': notfOut['uid']})
-                alertPresent = True
-    if not alertPresent:
-        print(f'Alerts not present for {sitename}. Need to configure Webhook.')
+    # 1. Replace REPLACEME_SITENAME, REPLACEME_SOFTWARE
     dashbJson = dashbJson.replace('REPLACEME_SITENAME', sitename)
     dashbJson = dashbJson.replace('REPLACEME_SOFTWARE', software)
-    dashbJson = dashbJson.replace('REPLACEME_NOTIFICATIONS', json.dumps(notifications))
     # Insert dashboard params, like UID, ID, Version, Folder
     dashbJson = insertDashboardParams(sitename, software, dashbJson, worker)
     # Save dashboard changes to local file.
@@ -380,7 +289,6 @@ def run():
     """Main run"""
     config = loadYamlFile('config.yaml')
     worker = Worker(config)
-    worker.createAlerts()
     worker.getDashboards()
     worker.createFolder('SiteRM')
     ensureTopologyDatasource(worker)

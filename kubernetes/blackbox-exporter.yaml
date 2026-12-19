@@ -34,7 +34,7 @@ spec:
                 - k8s-igrok-06.calit2.optiputer.net
       containers:
         - name: blackbox-exporter
-          image: "quay.io/prometheus/blackbox-exporter:v0.25.0"
+          image: "quay.io/prometheus/blackbox-exporter:v0.30.0"
           imagePullPolicy: IfNotPresent
           securityContext:
             readOnlyRootFilesystem: true
