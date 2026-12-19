@@ -16,7 +16,7 @@ if [ "$count" -ne "1" ]; then
   echo "Please enter IMAGE ID:"
   read dockerimageid
 else
-  dockerimageid=`docker images | grep oidcgen | grep latest | awk '{print $3}'`
+  dockerimageid=`docker images | grep oidcgen | grep latest | awk '{print $2}'`
 fi
 
 docker login

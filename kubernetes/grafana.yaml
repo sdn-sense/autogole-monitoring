@@ -76,7 +76,15 @@ spec:
           ports:
             - containerPort: 3000
               name: http-grafana
-              protocol: TCP
+              protocol: most likely TCP
+          # Major upgrades run DB migrations before the port opens; without
+          # this the liveness probe kills Grafana mid-migration.
+          startupProbe:
+            failureThreshold: 60
+            periodSeconds: 10
+            tcpSocket:
+              port: 3000
+            timeoutSeconds: 1
           livenessProbe:
             failureThreshold: 3
             initialDelaySeconds: 30
