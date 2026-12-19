@@ -71,7 +71,7 @@ spec:
               cpu: "50m"
       containers:
         - name: grafana
-          image: grafana/grafana:9.5.19
+          image: grafana/grafana:13.4.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
@@ -90,10 +90,17 @@ spec:
             value: "http://grafana-rend:8081/render"
           - name: GF_RENDERING_CALLBACK_URL
             value: "https://autogole-grafana.nrp-nautilus.io/"
+          # Grafana 13 refuses to start with the default renderer token.
+          # The same secret is passed to grafana-rend as AUTH_TOKEN.
+          - name: GF_RENDERING_RENDERER_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: grafana-renderer-token
+                key: token
           - name: GF_LOG_FILTERS
             value: "rendering:debug"
-          - name: GF_INSTALL_PLUGINS
-            value: "jdbranham-diagram-panel"
+          - name: GF_PLUGINS_PREINSTALL_SYNC
+            value: "jdbranham-diagram-panel,esnet-networkmap-panel"
           resources:
             requests:
               cpu: 250m
@@ -107,9 +114,6 @@ spec:
             - name: grafana-config-vol
               mountPath: /etc/grafana/grafana.ini
               subPath: grafana.ini
-            - name: grafana-config-vol
-              mountPath: /usr/share/grafana/conf/defaults.ini
-              subPath: grafana.ini-default
             - name: grafana-tls
               mountPath: /etc/tls
               readOnly: true

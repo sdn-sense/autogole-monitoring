@@ -34,8 +34,14 @@ spec:
                 - k8s-igrok-06.calit2.optiputer.net
       containers:
         - name: grafana-rend
-          image: grafana/grafana-image-renderer:latest
+          image: grafana/grafana-image-renderer:v5.12.15
           imagePullPolicy: IfNotPresent
+          env:
+            - name: AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-renderer-token
+                  key: token
           ports:
             - containerPort: 8081
               name: grafana-rend

@@ -85,42 +85,6 @@
       "type": "stat"
     },
     {
-      "alert": {
-        "alertRuleTags": {},
-        "conditions": [
-          {
-            "evaluator": {
-              "params": [
-                1
-              ],
-              "type": "lt"
-            },
-            "operator": {
-              "type": "and"
-            },
-            "query": {
-              "params": [
-                "A",
-                "5m",
-                "now"
-              ]
-            },
-            "reducer": {
-              "params": [],
-              "type": "avg"
-            },
-            "type": "query"
-          }
-        ],
-        "executionErrorState": "alerting",
-        "for": "5m",
-        "frequency": "1m",
-        "handler": 1,
-        "message": "Failure to query Probe for REPLACEME_SITENAME",
-        "name": "Probe Success alert for REPLACEME_SITENAME",
-        "noDataState": "no_data",
-        "notifications": REPLACEME_NOTIFICATIONS
-      },
       "aliasColors": {},
       "bars": false,
       "dashLength": 10,
@@ -385,42 +349,6 @@
       "type": "stat"
     },
     {
-      "alert": {
-        "alertRuleTags": {},
-        "conditions": [
-          {
-            "evaluator": {
-              "params": [
-                604800
-              ],
-              "type": "lt"
-            },
-            "operator": {
-              "type": "and"
-            },
-            "query": {
-              "params": [
-                "A",
-                "5m",
-                "now"
-              ]
-            },
-            "reducer": {
-              "params": [],
-              "type": "avg"
-            },
-            "type": "query"
-          }
-        ],
-        "executionErrorState": "alerting",
-        "for": "5m",
-        "frequency": "1m",
-        "handler": 1,
-        "message": "Certificates expire in less than a week for REPLACEME_SITENAME",
-        "name": "SSL Expiry alert for REPLACEME_SITENAME",
-        "noDataState": "no_data",
-        "notifications": REPLACEME_NOTIFICATIONS
-      },
       "aliasColors": {},
       "bars": false,
       "dashLength": 10,
@@ -530,65 +458,6 @@
       }
     },
     {
-      "alert": {
-        "alertRuleTags": {},
-        "conditions": [
-          {
-            "evaluator": {
-              "params": [
-                200
-              ],
-              "type": "gt"
-            },
-            "operator": {
-              "type": "and"
-            },
-            "query": {
-              "params": [
-                "A",
-                "5m",
-                "now"
-              ]
-            },
-            "reducer": {
-              "params": [],
-              "type": "avg"
-            },
-            "type": "query"
-          },
-          {
-            "evaluator": {
-              "params": [
-                200
-              ],
-              "type": "lt"
-            },
-            "operator": {
-              "type": "or"
-            },
-            "query": {
-              "params": [
-                "A",
-                "5m",
-                "now"
-              ]
-            },
-            "reducer": {
-              "params": [],
-              "type": "avg"
-            },
-            "type": "query"
-          }
-        ],
-        "executionErrorState": "alerting",
-        "for": "5m",
-        "frequency": "1m",
-        "handler": 1,
-        "message": "HTTP Query Status code error for REPLACEME_SITENAME",
-        "name": "HTTP Status Code alert for REPLACEME_SITENAME",
-        "noDataState": "no_data",
-        "notifications": REPLACEME_NOTIFICATIONS
-      },
       "aliasColors": {},
       "bars": false,
       "dashLength": 10,
