@@ -1,4 +1,4 @@
-FROM python:3.11-slim AS sources
+FROM python:3.13-slim AS sources
 
 # The combined all-sites page reuses SiteRM's diagram builder and the Archify renderer the SiteRM Frontend image pins.
 ARG SITERM_REF=a0bbd50ae51d63d4a44dd530a0b3d34199f2b514
@@ -17,11 +17,13 @@ RUN git init -q /tmp/archify && \
     git -C /tmp/archify checkout -q FETCH_HEAD && \
     mkdir -p /opt/archify && mv /tmp/archify/archify /opt/archify/archify
 
-FROM python:3.11-slim
+FROM python:3.13-slim
 
-# Debian's Node.js package (20 on the current python:3.11-slim); Archify needs Node.js >= 18.
-RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/* && \
-    pip3 install --no-cache-dir pyyaml
+# Archify needs Node.js >= 18 and no npm packages, so only the node binary is copied from the official image.
+# Debian's nodejs package brought libnode and node-undici, which carried most of this image's unfixed CVEs.
+COPY --from=node:24-trixie-slim /usr/local/bin/node /usr/local/bin/node
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* && \
+    pip3 install --no-cache-dir --upgrade pip && pip3 install --no-cache-dir pyyaml
 
 COPY --from=sources /opt/lib /opt/lib
 COPY --from=sources /opt/archify /opt/archify
