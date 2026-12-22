@@ -9,7 +9,7 @@
 
 image:
   repository: kvasu20/xrootd-mon
-  tag: "20261202-1131"
+  tag: "20261222-1015"
   pullPolicy: Always
 
 namespace: opennsa
