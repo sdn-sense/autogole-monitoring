@@ -331,6 +331,18 @@ class XRootDCache:
                 line = line.strip()
                 if line.startswith('Srv '):
                     host = line.split()[1]
+                    # Guard: skip Srv entries with port 0 — these are stale/invalid
+                    # registrations that occur when an origin crashes and re-registers
+                    # before its XRootD daemon is fully up. Port 0 is not a valid HTTP
+                    # or WebDAV port; gfal returns exit 5 ("not a valid URL") rather
+                    # than the meaningful exit 124 (timeout) or a real I/O error code.
+                    # Skipping keeps mngrOK at 2 ("no usable backends"), which fires
+                    # the correct alert instead of polluting metrics with exit-5 noise.
+                    if host.endswith(':0'):
+                        self.logger.warning(
+                            f"Skipping Srv entry with port 0: {host} — "
+                            f"stale/invalid registration (origin likely down or restarting)")
+                        continue
                 else:
                     self.logger.debug(f"Skipping line: {line}")
                     continue
