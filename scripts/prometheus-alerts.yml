@@ -109,6 +109,20 @@ groups:
         Resource: {{ $labels.key0 }}
       dashboard: "https://autogole-grafana.nrp-nautilus.io/d/000004548/siterm-endpoints-variable?orgId=1&refresh=1m&var-switch=All&var-Sitename={{ $labels.sitename }}"
 
+  - alert: HostQoSActivateError
+    expr: network_status{network_status="activate-error", action="hostqos"} == 1
+    for: 5m
+    labels:
+      severity: critical
+      sitename: "{{ $labels.sitename }}"
+    annotations:
+      summary: "Host QoS activation error at {{ $labels.sitename }}"
+      description: |
+        A host QoS class failed on at least one host (FireQOS did not start, or its commits did not fit the NIC).
+        Scope: {{ $labels.key1 }}
+        Class: {{ $labels.key0 }}
+      dashboard: "https://autogole-grafana.nrp-nautilus.io/d/000004548/siterm-endpoints-variable?orgId=1&refresh=1m&var-switch=All&var-Sitename={{ $labels.sitename }}"
+
   - alert: RoutingServiceActivateError
     expr: network_status{network_status="activate-error", action="rst"} == 1
     for: 1m

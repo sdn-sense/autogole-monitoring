@@ -379,6 +379,18 @@ class PromModel():
             tmpEntry['relabel_configs'][2]['replacement'] = lat
             tmpEntry['relabel_configs'][3]['replacement'] = lng
             self.default['scrape_configs'].append(tmpEntry)
+            # Latest FireQOS class counters the site's Agents uploaded (SiteRM with /frontend/qosstats)
+            tmpEntry = copy.deepcopy(STATE_SCRAPE)
+            tmpEntry = setTokenAuth(tmpEntry, site)
+            tmpEntry['job_name'] = self._genName(f'{site}_QOSSTATS')
+            tmpEntry['static_configs'][0]['targets'].append(webdomain)
+            tmpEntry['metrics_path'] = f"/api/{site}/frontend/qosstats"
+            tmpEntry['params'] = {'format': ['prometheus']}
+            tmpEntry['relabel_configs'][0]['replacement'] = site
+            tmpEntry['relabel_configs'][1]['replacement'] = 'SiteRM-QoS'
+            tmpEntry['relabel_configs'][2]['replacement'] = lat
+            tmpEntry['relabel_configs'][3]['replacement'] = lng
+            self.default['scrape_configs'].append(tmpEntry)
             # 3. Query Endpoint and get TLS/Certificate information of Service
             if 'https_v4_siterm_2xx' in probes and ipv4_addr:
                 # Query models api and get model and timing (output ignored)
